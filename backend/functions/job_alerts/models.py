@@ -66,6 +66,7 @@ class PollResult:
     rejected_title: tuple[str, ...] = ()
     rejected_location: tuple[str, ...] = ()
     rejected_dealbreaker: tuple[str, ...] = ()
+    rejected_duplicate: tuple[str, ...] = ()  # same employer + title alerted from another source
     rejected_score: tuple[tuple[str, int], ...] = ()
     candidates: tuple[Job, ...] = ()
     alerted_scores: tuple[int | None, ...] = ()

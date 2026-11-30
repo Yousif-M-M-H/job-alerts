@@ -1,8 +1,10 @@
 """One poll of one company: list, dedupe, baseline, filter, score, alert."""
 import logging
 from collections.abc import Callable
+from datetime import datetime, timezone
 
 from .adapters.base import Adapter, AdapterError
+from .duplicates import alert_key
 from .filters import has_dealbreaker, is_us_job, passes_location, passes_title
 from .models import Company, Job, JobScore, JobSummary, PollResult
 from .notify.base import Notifier, NotifyError
@@ -51,6 +53,7 @@ def poll_company(company: Company, adapter: Adapter, store: Store, score_job: Sc
     rejected_title: list[str] = []
     rejected_location: list[str] = []
     rejected_dealbreaker: list[str] = []
+    rejected_duplicate: list[str] = []
     rejected_score: list[tuple[str, int]] = []
     candidates: list[Job] = []
     alerted_scores: list[int | None] = []
@@ -68,6 +71,10 @@ def poll_company(company: Company, adapter: Adapter, store: Store, score_job: Sc
             if has_dealbreaker(job.description_text):
                 rejected_dealbreaker.append(summary.id)
                 continue
+            key = alert_key(company, job)
+            if store.was_alerted(key, datetime.now(timezone.utc)):
+                rejected_duplicate.append(summary.id)
+                continue
             score = score_job(job)
             if score is not None and score.is_dealbreaker:
                 rejected_dealbreaker.append(summary.id)
@@ -77,6 +84,7 @@ def poll_company(company: Company, adapter: Adapter, store: Store, score_job: Sc
                 store.mark_seen(company.id, (summary.id,))
                 continue
             notify(company, job, score)
+            store.record_alert(key, datetime.now(timezone.utc))
         except (AdapterError, NotifyError) as error:
             logger.warning("%s: job %s failed, will retry: %s", company.id, summary.id, error)
             failed_ids.append(summary.id)
@@ -85,7 +93,7 @@ def poll_company(company: Company, adapter: Adapter, store: Store, score_job: Sc
         candidates.append(job)
         alerted_scores.append(score.score if score else None)
 
-    rejected_ids = (*rejected_title, *rejected_location, *rejected_dealbreaker)
+    rejected_ids = (*rejected_title, *rejected_location, *rejected_dealbreaker, *rejected_duplicate)
     if rejected_ids:
         store.mark_seen(company.id, rejected_ids)
 
@@ -96,6 +104,7 @@ def poll_company(company: Company, adapter: Adapter, store: Store, score_job: Sc
         rejected_title=tuple(rejected_title),
         rejected_location=tuple(rejected_location),
         rejected_dealbreaker=tuple(rejected_dealbreaker),
+        rejected_duplicate=tuple(rejected_duplicate),
         rejected_score=tuple(rejected_score),
         candidates=tuple(candidates),
         alerted_scores=tuple(alerted_scores),

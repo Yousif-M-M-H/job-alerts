@@ -44,7 +44,7 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
 | profisee | Profisee (the CBIZ20626 board) | ukg_ready | |
 | landisgyr | Landis+Gyr | successfactors | HTML |
 | bentley | Bentley Systems | workday | |
-| itron, itron_early | Itron (main + Early Careers) | workday | a job on both boards can alert twice |
+| itron, itron_early | Itron (main + Early Careers) | workday | a job on both boards alerts once (duplicate check) |
 | bcbst | BlueCross BlueShield of Tennessee | workday | |
 | caterpillar | Caterpillar | workday | `searchText: software` (full board is 1000+) |
 | alaska | Alaska Airlines (+ Horizon, Hawaiian) | jobsyn | DirectEmployers API |
@@ -66,7 +66,7 @@ Nov 20 to 29, SEL had 2 new jobs passing the title filter, Generac 3 and Trimble
 Caterpillar's were outside the US. Simplify's community list of new-grad roles (`newgrad_list.py`) adds about
 **70 US new-grad software jobs a week** that pass the title and location filters (dry run on 2026-11-23..30).
 - **vanshb03/New-Grad-2027** (same `listings.json` format, no category field) adds about **27 more a week**: of its
-  404 jobs posted in the 30 days before 2026-11-30, 363 were not on Simplify. A job on both lists can alert twice.
+  404 jobs posted in the 30 days before 2026-11-30, 363 were not on Simplify. A job on both lists alerts once (below).
 - The alert title carries the real company: "Garmin: Software Engineer 1".
 - Kept: active rows in the Software, Software Engineering, Hardware or AI/ML/Data categories, or with no category
   (vanshb03; the title filter decides). Dropped: rows the list
@@ -89,6 +89,16 @@ contractors (Peraton, Wyetech) correctly show none. Tag only: nothing is skipped
   https://www.uscis.gov/archive/h-1b-employer-data-hub-files): download the CSVs, then from `backend/functions`
   run `python scripts/build_h1b.py <csv> <csv> ...` and commit `h1b_sponsors.json`. A missing or broken file only
   removes the tag; runs keep going.
+
+**Duplicate check (added 2026-12-01).** The same job from two sources (both lists, a list and a company board,
+or both Itron boards) alerts once. Each source has its own job IDs, so the match is by employer and title
+(`job_alerts/duplicates.py`): names cleaned as for the H-1B tag, plus text in parentheses dropped ("Itron (Early
+Careers)" = "Itron"), and titles with case and punctuation dropped. Location is not compared (sources write it
+differently), so one title at one employer in two cities alerts once. Sent alerts are kept for 30 days in
+`state.json` under `"_alerted"`, which also skips reposts within a month. The check runs before scoring, so a
+duplicate costs no Claude call; the run log counts them as `duplicate N`. Only sent alerts count: a copy that
+scored below the threshold doesn't block another source's copy. On 2026-12-01, 90 of vanshb03's 783 open jobs
+matched a Simplify job. Different names for one company ("Micron" vs "Micron Technology") are not matched.
 
 The last 5 (added 2026-11-15) were picked for size (similar to SEL) and an H-1B record of sponsoring software
 roles (h1bdata.info filings, 2023-2026). Checked and left out for rare or no software sponsorship: Woodward,
@@ -176,18 +186,15 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
 ### Remaining work, in priority order
 4. **H-1B as a filter, not just a tag:** optionally skip, or score lower, jobs whose employer has no H-1B record,
    once the tag has been checked on real alerts (name matching is approximate).
-5. **Duplicates across sources:** the same job can come from both lists, or a list and a company board. Skip an alert
-   when the same company + title + location was alerted in the last few weeks (also catches reposts). Same for
-   `itron_early` (all its jobs were also on `itron`).
-6. **Log job titles** (not the scorer's reasons) for alerted and title-rejected jobs, so quality can be judged from
+5. **Log job titles** (not the scorer's reasons) for alerted and title-rejected jobs, so quality can be judged from
    the logs. Titles are public, so this is safe in a public repo.
-7. **Weekly near-miss list** (scores 45-59) to tune `minScore`.
-8. **speedyapply/2027-SWE-College-Jobs** (Markdown tables) if the two lists are not enough.
-9. **👍 / 👎 buttons** on Telegram alerts, read with `getUpdates` each run; feed 👎 reasons into scoring. Also
+6. **Weekly near-miss list** (scores 45-59) to tune `minScore`.
+7. **speedyapply/2027-SWE-College-Jobs** (Markdown tables) if the two lists are not enough.
+8. **👍 / 👎 buttons** on Telegram alerts, read with `getUpdates` each run; feed 👎 reasons into scoring. Also
    `/status` and `/pause <company>` commands.
-10. **Reminders before it stops:** Telegram reminder 2 weeks before the GitHub token expires (2027-02-09), and turn
+9. **Reminders before it stops:** Telegram reminder 2 weeks before the GitHub token expires (2027-02-09), and turn
     on cron-job.org's failure email.
-11. **Failure counts:** a board skipped because another Workday board already got a `429` counts as a failure
+10. **Failure counts:** a board skipped because another Workday board already got a `429` counts as a failure
     (`poll_all` in `cli.py`), which inflates `failures` in `health.json`.
 
 ### Notes for analysis sessions
