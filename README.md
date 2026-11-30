@@ -34,7 +34,7 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
   daily "🟢 still running" message after 13:00 UTC. (Before 2026-11-19 a single success cleared a warning, so boards
   that got through now and then sent ~300 messages a day; replaying Nov 16-19 with the new rules gives 5-10.)
 
-## Companies watched (18 companies, 19 boards, `backend/functions/companies.json`)
+## Companies watched (18 companies + 1 new-grad list, 20 boards, `backend/functions/companies.json`)
 
 | id | Company | ATS adapter | Notes |
 |---|---|---|---|
@@ -56,8 +56,20 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
 | cognex | Cognex | workday | |
 | adtran | ADTRAN | workday | |
 | generac | Generac | workday | |
+| newgrad_simplify | New-grad list (hundreds of companies) | newgrad_list | `SimplifyJobs/New-Grad-Positions` `listings.json`; `checkEveryMinutes: 15`; see below |
 
 All companies: USA locations only, alert threshold `minScore: 60`.
+
+**New-grad list (added 2026-11-30).** The company boards above post very few US entry-level software jobs: from
+Nov 20 to 29, SEL had 2 new jobs passing the title filter, Generac 3 and Trimble 4, and most of ABB's and
+Caterpillar's were outside the US. Simplify's community list of new-grad roles (`newgrad_list.py`) adds about
+**70 US new-grad software jobs a week** that pass the title and location filters (dry run on 2026-11-23..30).
+- The alert title carries the real company: "Garmin: Software Engineer 1".
+- Kept: active rows in the Software, Software Engineering, Hardware or AI/ML/Data categories. Dropped: rows the list
+  marks "Does Not Offer Sponsorship" or "U.S. Citizenship is Required" (almost all say "Other", i.e. unknown).
+- The list has **no job descriptions**, so scoring sees only company, title, locations and degrees, and the free
+  clearance/sponsorship check can't catch defense jobs that need a clearance (Peraton, SAIC, Wyetech...).
+- Its first run is a baseline (marks the ~2,800 listed jobs seen, sends nothing); only jobs added after that alert.
 
 The last 5 (added 2026-11-15) were picked for size (similar to SEL) and an H-1B record of sponsoring software
 roles (h1bdata.info filings, 2023-2026). Checked and left out for rare or no software sponsorship: Woodward,

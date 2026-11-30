@@ -9,6 +9,7 @@ from .greenhouse import GreenhouseAdapter
 from .icims import IcimsAdapter
 from .jobsyn import JobsynAdapter
 from .lever import LeverAdapter
+from .newgrad_list import NewGradListAdapter
 from .successfactors import SuccessFactorsAdapter
 from .ukg_pro import UkgProAdapter
 from .ukg_ready import UkgReadyAdapter
@@ -25,6 +26,7 @@ _FACTORIES: dict[str, Callable[[Company], Adapter]] = {
     "greenhouse": GreenhouseAdapter.from_company,
     "lever": LeverAdapter.from_company,
     "ashby": AshbyAdapter.from_company,
+    "newgrad_list": NewGradListAdapter.from_company,
 }
 
 
