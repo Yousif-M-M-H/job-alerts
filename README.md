@@ -144,11 +144,17 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
 - `21b5d12` **Simplify new-grad list** (`adapters/newgrad_list.py`, `newgrad_simplify`): ~70 US software jobs a week
   past the free filters. First run was the baseline (2,842 jobs marked seen).
 - `4ad748b` **Microsoft paused** (`"paused": true`, its warning state cleared from `health.json`).
-- **vanshb03 new-grad list** (`newgrad_vanshb03`, ~27 more a week) and the **H-1B tag** on every alert (see the two
-  sections under "Companies watched").
+- `b1fc60e` **vanshb03 new-grad list** (`newgrad_vanshb03`, ~27 more a week; baseline 764 jobs) and the **H-1B tag**
+  on every alert (see the two sections under "Companies watched").
+- **Checked 2026-11-30 23:10 UTC:** 15 runs after `b1fc60e`, all green, no "H-1B lookup not loaded" warning. Neither
+  list had added a job since its baseline, so **no real list alert has been seen yet**. A local run of the real
+  pipeline on the 3 newest US software jobs of each list (fake score, message printed instead of sent) produced 6
+  correct messages, e.g. "Micron Technology: Product Applications Engineer New Grad · 75%" / "New-grad list
+  (Simplify) · San Jose, CA; Boise, ID" / "H-1B: 269 new approvals (FY2021-23)" / reason / link. Real scoring of list
+  jobs (no description) is not verified yet.
 
 ### Do first in a new session: check the new sources
-1. **New-grad alerts arrive and look right.** Over a few days, most Telegram alerts should come from the two lists
+1. **New-grad alerts arrive and look right.** First confirm a real alert with the H-1B line reached Telegram. Over a few days, most Telegram alerts should come from the two lists
    ("Company: Title"). Check they are entry-level US software roles and that the H-1B line looks right for known
    companies. Quick count without the API: `git log -p --since=<date> -- backend/functions/state.json` and count new
    IDs under `newgrad_simplify` / `newgrad_vanshb03`.
@@ -157,6 +163,10 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
      run logs; consider `minScore: 50` for the lists only.
    - Clearance-only defense jobs (Peraton, SAIC, Wyetech...) can't be caught by the free check without a
      description; if they annoy, add a company exclude list for the list entries.
+   - Known small issues seen 2026-11-30: H-1B matching misses some names ("M&T Bank" shows no record; it likely
+     files as Manufacturers and Traders Trust), so a few known aliases may be worth adding. vanshb03 links are its
+     own short links (`go.vansh.nyc/...`) that redirect to the real posting. A list title can hide seniority (AEP
+     "Distribution Modeling & Analysis Engineer" links to a job ending in "-Senior"); the scorer only sees the title.
 2. **Health stays quiet.** Workday 95%+ of checks (`health.json` history); few ⚠️/✅ messages; the daily 🟢 message
    lists no "Problems". If Workday `429`s come back: rerun the curl-vs-Python comparison (10+ requests per client)
    before changing pacing.
