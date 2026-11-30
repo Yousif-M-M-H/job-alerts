@@ -39,7 +39,7 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
 | id | Company | ATS adapter | Notes |
 |---|---|---|---|
 | sel | Schweitzer Engineering Labs | workday | all Workday boards: `checkEveryMinutes: 30` (see Open issue) |
-| microsoft | Microsoft | eightfold | newest 5 pages of "software"; `checkEveryMinutes: 15`; still rate-limits now and then (see below) |
+| microsoft | Microsoft | eightfold | **paused 2026-11-30**: only 47% of checks succeeded (Nov 20-29) and it caused most ⚠️/✅ messages. Undo: `"paused": false` |
 | mesa | Mesa | ukg_pro | |
 | profisee | Profisee (the CBIZ20626 board) | ukg_ready | |
 | landisgyr | Landis+Gyr | successfactors | HTML |
@@ -146,11 +146,10 @@ matter most.
    checks over 24 h, and SEL's `failures` in `backend/functions/health.json` stays at 0.
    - If `429`s come back: first rerun the curl-vs-Python comparison (10+ requests per client), then try raising
      `REQUEST_INTERVAL_SECONDS` (8-10 s) and/or lowering `MAX_BOARDS_PER_RUN` to 2.
-   - Microsoft (eightfold, still `requests`) also got `429` in at least 1 of the first 3 curl runs. If it keeps failing, test
-     whether curl helps there too.
+   - Microsoft is paused (see the companies table); its new-grad roles can still arrive through the new-grad list.
    - Check run time stays well under the 15 min timeout (`gh run list` shows durations).
 2. **Telegram is quiet.** The daily 🟢 message (after 13:00 UTC) should list few or no "Problems", with only a handful
-   of ⚠️/✅ messages a day. Ten Workday boards (and Microsoft) were still in `warned` on 2026-11-20 00:15 UTC; each
+   of ⚠️/✅ messages a day. Ten Workday boards were still in `warned` on 2026-11-20 00:15 UTC; each
    clears with one "✅ Working again" after 3 good checks in a row (about 90 min at 30-min intervals).
 3. **Alerts look right.** Over a week, alerts should be entry-level roles, more of them from SEL and the other Workday
    companies.
