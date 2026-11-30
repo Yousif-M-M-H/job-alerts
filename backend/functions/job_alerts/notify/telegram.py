@@ -1,6 +1,7 @@
 """Send job alerts and health messages through the Telegram Bot API."""
 import requests
 
+from ..h1b import H1bLookup
 from ..models import Company, Job, JobScore
 from .base import NotifyError
 
@@ -8,22 +9,24 @@ API_URL = "https://api.telegram.org/bot{token}/sendMessage"
 TIMEOUT_SECONDS = 20
 
 
-def format_alert(company: Company, job: Job, score: JobScore | None) -> str:
+def format_alert(company: Company, job: Job, score: JobScore | None, h1b: str = "") -> str:
     heading = f"{job.title} · {score.score}%" if score else f"{job.title} · not scored"
     place = f"{company.name} · {'; '.join(job.locations)}"
-    lines = (heading, place, score.reason, job.url) if score else (heading, place, job.url)
-    return "\n".join(lines)
+    lines = (heading, place, h1b, score.reason if score else "", job.url)
+    return "\n".join(line for line in lines if line)
 
 
 class TelegramNotifier:
-    def __init__(self, token: str, chat_id: str) -> None:
+    def __init__(self, token: str, chat_id: str, sponsors: H1bLookup | None = None) -> None:
         if not token or not chat_id:
             raise ValueError("Telegram token and chat ID are required")
         self._token = token
         self._chat_id = chat_id
+        self._sponsors = sponsors or H1bLookup()
 
     def __call__(self, company: Company, job: Job, score: JobScore | None) -> None:
-        self.send_text(format_alert(company, job, score))
+        h1b = self._sponsors.describe(job.employer or company.name)
+        self.send_text(format_alert(company, job, score, h1b))
 
     def send_text(self, text: str) -> None:
         body = {"chat_id": self._chat_id, "text": text}

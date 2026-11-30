@@ -47,6 +47,7 @@ class Job:
     url: str
     description_text: str
     posted_on: str = ""
+    employer: str = ""  # Real company, when one source covers many (new-grad lists).
 
 
 @dataclass(frozen=True)

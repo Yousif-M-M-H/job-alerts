@@ -691,5 +691,40 @@
     "minScore": 60,
     "paused": false,
     "checkEveryMinutes": 15
+  },
+  {
+    "id": "newgrad_vanshb03",
+    "name": "New-grad list (vanshb03)",
+    "ats": "newgrad_list",
+    "atsConfig": {
+      "board": "vanshb03/New-Grad-2027"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 15
   }
 ]

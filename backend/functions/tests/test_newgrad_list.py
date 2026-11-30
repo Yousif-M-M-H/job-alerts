@@ -77,3 +77,14 @@ def test_registered_as_newgrad_list():
     company = Company("newgrad", "New-grad list", "newgrad_list", {"board": "SimplifyJobs/New-Grad-Positions"},
                       TitleLocationFilter())
     assert isinstance(build_adapter(company), NewGradListAdapter)
+
+
+def test_job_carries_the_real_employer(monkeypatch):
+    adapter = _adapter(monkeypatch, [_row()])
+    [summary] = adapter.list_jobs()
+    assert adapter.get_job(summary).employer == "Fiserv"
+
+
+def test_rows_without_a_category_are_kept_for_the_title_filter(monkeypatch):
+    row = {key: value for key, value in _row().items() if key != "category"}
+    assert len(_adapter(monkeypatch, [row]).list_jobs()) == 1

@@ -5,6 +5,7 @@ postings a week across hundreds of companies, checked 2026-11-30). One "company"
 so the job title carries the real company: "Fiserv: Software Engineer I".
 
 The list has no job descriptions: the scorer sees company, title, locations, category and degrees.
+Rows without a category (vanshb03's list) are kept for the title filter.
 Rows the list marks as not sponsoring or needing US citizenship are dropped here.
 """
 from dataclasses import replace
@@ -27,7 +28,7 @@ def _is_wanted(row: Any) -> bool:
         isinstance(row, dict)
         and row.get("active") is True
         and row.get("is_visible", True) is True
-        and row.get("category") in CATEGORIES
+        and (row.get("category") is None or row.get("category") in CATEGORIES)  # vanshb03 rows have none
         and row.get("sponsorship") not in NO_SPONSORSHIP
     )
 
@@ -60,4 +61,4 @@ class NewGradListAdapter(FeedAdapter):
     def _parse(self, row: dict[str, Any]) -> Job:
         title = f"{row['company_name']}: {row['title']}"
         job = self._job(row["id"], title, tuple(row.get("locations") or ()), row["url"], _description(row))
-        return replace(job, posted_on=_posted_on(row))
+        return replace(job, posted_on=_posted_on(row), employer=row["company_name"])

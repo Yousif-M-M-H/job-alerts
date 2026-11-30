@@ -14,6 +14,7 @@ from pathlib import Path
 from .adapters.base import AdapterError, RateLimitedError
 from .adapters.registry import build_adapter
 from .config import ConfigError, parse_companies
+from .h1b import H1bLookup
 from .health import evaluate, is_due, load_health, save_health, scoring_status
 from .matching.rerank import ClaudeScorer
 from .models import Company, PollResult
@@ -26,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG = ROOT / "companies.json"
 DEFAULT_STATE = ROOT / "state.json"
 DEFAULT_HEALTH = ROOT / "health.json"
+H1B_SPONSORS = ROOT / "h1b_sponsors.json"  # built by scripts/build_h1b.py
 # Workday boards are paced (5 s per request), so a run checks only a few of them. Ones not reached
 # stay due and go first next run, so all 13 Workday boards are covered within their 30-minute interval.
 MAX_BOARDS_PER_RUN = {"workday": 3}
@@ -71,7 +73,7 @@ def main() -> int:
     if not token or not chat_id:
         print("TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID must be set.", file=sys.stderr)
         return 2
-    notify = TelegramNotifier(token, chat_id)
+    notify = TelegramNotifier(token, chat_id, H1bLookup.from_file(H1B_SPONSORS))
 
     try:
         companies = parse_companies(json.loads(args.config.read_text(encoding="utf-8")))

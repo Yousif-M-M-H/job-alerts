@@ -1,7 +1,7 @@
 # Job Alerts
 
-A personal bot that watches company career pages and sends a Telegram message when a **new** job is posted
-that matches my CV. Alerts only: applying happens on the company's site. Design notes and decisions: [docs/PLAN.md](docs/PLAN.md).
+A personal bot that watches company career pages and community new-grad job lists, and sends a Telegram message
+when a **new** job is posted that matches my CV. Each alert says how many new H-1B approvals the employer had. Alerts only: applying happens on the company's site. Design notes and decisions: [docs/PLAN.md](docs/PLAN.md).
 
 ## How it runs
 
@@ -34,7 +34,7 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
   daily "🟢 still running" message after 13:00 UTC. (Before 2026-11-19 a single success cleared a warning, so boards
   that got through now and then sent ~300 messages a day; replaying Nov 16-19 with the new rules gives 5-10.)
 
-## Companies watched (18 companies + 1 new-grad list, 20 boards, `backend/functions/companies.json`)
+## Companies watched (18 companies + 2 new-grad lists, 21 boards, `backend/functions/companies.json`)
 
 | id | Company | ATS adapter | Notes |
 |---|---|---|---|
@@ -57,19 +57,38 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
 | adtran | ADTRAN | workday | |
 | generac | Generac | workday | |
 | newgrad_simplify | New-grad list (hundreds of companies) | newgrad_list | `SimplifyJobs/New-Grad-Positions` `listings.json`; `checkEveryMinutes: 15`; see below |
+| newgrad_vanshb03 | New-grad list (hundreds of companies) | newgrad_list | `vanshb03/New-Grad-2027` `listings.json`, same format; `checkEveryMinutes: 15` |
 
 All companies: USA locations only, alert threshold `minScore: 60`.
 
-**New-grad list (added 2026-11-30).** The company boards above post very few US entry-level software jobs: from
+**New-grad lists (added 2026-11-30).** The company boards above post very few US entry-level software jobs: from
 Nov 20 to 29, SEL had 2 new jobs passing the title filter, Generac 3 and Trimble 4, and most of ABB's and
 Caterpillar's were outside the US. Simplify's community list of new-grad roles (`newgrad_list.py`) adds about
 **70 US new-grad software jobs a week** that pass the title and location filters (dry run on 2026-11-23..30).
+- **vanshb03/New-Grad-2027** (same `listings.json` format, no category field) adds about **27 more a week**: of its
+  404 jobs posted in the 30 days before 2026-11-30, 363 were not on Simplify. A job on both lists can alert twice.
 - The alert title carries the real company: "Garmin: Software Engineer 1".
-- Kept: active rows in the Software, Software Engineering, Hardware or AI/ML/Data categories. Dropped: rows the list
+- Kept: active rows in the Software, Software Engineering, Hardware or AI/ML/Data categories, or with no category
+  (vanshb03; the title filter decides). Dropped: rows the list
   marks "Does Not Offer Sponsorship" or "U.S. Citizenship is Required" (almost all say "Other", i.e. unknown).
 - The list has **no job descriptions**, so scoring sees only company, title, locations and degrees, and the free
   clearance/sponsorship check can't catch defense jobs that need a clearance (Peraton, SAIC, Wyetech...).
-- Its first run is a baseline (marks the ~2,800 listed jobs seen, sends nothing); only jobs added after that alert.
+- Each list's first run is a baseline (marks the listed jobs seen, sends nothing); only jobs added later alert.
+- Also checked and not added: `speedyapply/2027-SWE-College-Jobs` (9.7k stars; Markdown tables only, no JSON, so
+  parsing would break on layout changes: add it only if the two lists are not enough) and `jobright-ai` (2026 list
+  only, no JSON).
+
+**H-1B tag on alerts (added 2026-11-30).** Every alert has a line like "H-1B: 409 new approvals (FY2021-23)":
+initial (new-employment) H-1B approvals for the employer in USCIS H-1B Employer Data Hub files FY2021-2023
+(`h1b_sponsors.json`, ~46k employers, ~1 MB, `job_alerts/h1b.py`). The employer is the list's company name, or the
+company's `name` for boards. Matching is by cleaned name (INC/LLC/CORP and punctuation dropped) plus filers whose name
+starts with it ("Amazon" adds AMAZON COM SERVICES and AMAZON WEB SERVICES: 8,617). It is a hint, not a verdict:
+"no record found" can mean the company files under another name (Dell Technologies isn't found), and defense
+contractors (Peraton, Wyetech) correctly show none. Tag only: nothing is skipped because of it.
+- Rebuild when USCIS publishes newer files (FY2023 was the newest CSV in 2026-11, at
+  https://www.uscis.gov/archive/h-1b-employer-data-hub-files): download the CSVs, then from `backend/functions`
+  run `python scripts/build_h1b.py <csv> <csv> ...` and commit `h1b_sponsors.json`. A missing or broken file only
+  removes the tag; runs keep going.
 
 The last 5 (added 2026-11-15) were picked for size (similar to SEL) and an H-1B record of sponsoring software
 roles (h1bdata.info filings, 2023-2026). Checked and left out for rare or no software sponsorship: Woodward,
@@ -103,73 +122,61 @@ Epic Systems (only ~15 permanent role pages, nothing new to alert on).
 4. Run the tests, push, then trigger a run. A new company's first run is a **baseline**: it marks every current job
    as seen and sends nothing.
 
-## Status and next steps (updated 2026-11-20, start a new session here)
+## Status and next steps (updated 2026-11-30, start a new session here)
 
-Context: I graduate in **May 2027** and want new-grad software/firmware/embedded roles, so speed and new-grad fit
-matter most.
+Context: I graduate in **May 2027** and want new-grad software/firmware/embedded roles in the US, and need H-1B
+sponsorship, so new-grad fit, sponsorship and speed matter most.
 
-### What happened (2026-11-09 to 2026-11-19, full diagnosis done 2026-11-19)
-- **Workday rate limit.** From about 07:00 UTC on 2026-11-16, Workday answered almost every check with `429`. SEL,
-  Caterpillar, ABB and Generac had about 0% successful checks for 3 days; the other Workday boards 3-20%. Measured:
-  Workday returns `429` after **about 6 quick requests to one board**, from a home connection too, and the adapter
-  sent pages back-to-back. Big boards (16-25 pages) could never finish.
-- **Warning flood.** A single lucky success cleared a warning, so flapping boards sent about 1,160 health messages in
-  10 days against **34 job alerts** (26 Microsoft, 6 Schwab, 2 SEL, none from the other 16 boards).
-- **Weak targeting.** Senior titles got past the title filter (`titleAlways` beat `titleExclude`) and the scorer did
-  not know I am a new grad. Most alerts scored 62-72, just over `minScore: 60`.
-- An earlier Workday outage (521 errors / "did not return JSON") hit on 2026-11-13/14 and recovered on its own.
+### History in short
+- **2026-11-09..19: Workday blocked, warning flood.** Workday answered GitHub's servers with `429`; a single success
+  cleared a warning, so flapping boards sent ~1,160 health messages in 10 days against 34 job alerts.
+- **2026-11-19..20: fixed.** `d3e49ec` new-grad targeting (scorer knows May 2027; senior/sr/staff/principal/lead/
+  manager titles skipped, `SENIOR_TITLE_TERMS` in `filters.py`). `505f0f7` Workday pacing (5 s between requests,
+  3 Workday boards per run, every 30 min). `a7bd036` warnings need 3 failures + an hour down, clear after 3 successes,
+  one message per run. `31f5d0c` Workday requests through curl (see "How it runs"). Dead ends, removed: HTTP/2
+  (`bf06478`) and a self-hosted runner on the home Mac.
+- **2026-11-29 diagnosis: few alerts because of the company list, not failures.** From Nov 20 to 29 every Workday
+  board succeeded on 97-100% of checks, but the companies post very few US entry-level software jobs (SEL 2 new jobs
+  past the title filter, Generac 3, Trimble 4; ABB's and Caterpillar's mostly outside the US). Microsoft succeeded on
+  only 47% of checks and caused most of the 74 warning changes.
 
-### Deployed 2026-11-19 and 20 (live on `main`)
-- `d3e49ec` **New-grad targeting:** the scorer prompt (`matching/rerank.py`) says I graduate May 2027, ranks entry-level
-  higher and 3-5+ year roles and internships below 40; titles with senior/sr/staff/principal/lead/manager are skipped
-  for every company before `titleAlways` (`SENIOR_TITLE_TERMS` in `filters.py`).
-- `505f0f7` **Workday pacing:** requests 5 s apart (`REQUEST_INTERVAL_SECONDS` in `adapters/workday.py`), at most 3
-  Workday boards per run (`MAX_BOARDS_PER_RUN` in `cli.py`, the rest go first next run), Workday checked every 30 min
-  (Zebra 60), `429` not retried, the rest of a job system skipped for the run after a `429`, workflow timeout 15 min.
-- `a7bd036` **No more warning flapping** (`health.py`): "⚠️ Not working" after 3 failures in a row **and** an hour with
-  no success; "✅ Working again" only after 3 successes in a row; one combined message per run; a run is red only when
-  it sends a new warning. Replaying Nov 16-19 gives 5-10 messages a day instead of 220-320.
-- `31f5d0c` **Workday through curl** (2026-11-20 00:07 UTC): pacing alone did not help (49 of 52 Workday attempts in
-  30 runs still got `429` on the run's first request). Workday throttles Python HTTP clients from GitHub's servers,
-  but not curl (see "Workday requests go through curl" above), so the Workday adapter now calls curl.
-  Dead ends on the way, all removed: an HTTP/2 switch (`bf06478`, still `429`) and a self-hosted runner on the home
-  Mac (worked, but only while the Mac was awake).
-  - **First result:** the first 3 runs checked 7 of 7 Workday boards with no `429`: Asurion, ABB (all 453 jobs),
-    Trimble, Zebra, Cognex, ADTRAN, Generac (all 493). ABB's 54 jobs from the outage were filtered and scored; none
-    reached 60.
+### Deployed 2026-11-30 (live on `main`)
+- `21b5d12` **Simplify new-grad list** (`adapters/newgrad_list.py`, `newgrad_simplify`): ~70 US software jobs a week
+  past the free filters. First run was the baseline (2,842 jobs marked seen).
+- `4ad748b` **Microsoft paused** (`"paused": true`, its warning state cleared from `health.json`).
+- **vanshb03 new-grad list** (`newgrad_vanshb03`, ~27 more a week) and the **H-1B tag** on every alert (see the two
+  sections under "Companies watched").
 
-### Do first in a new session: check that the fixes worked
-1. **Workday checks keep succeeding (curl fix, `31f5d0c`).** Only 3 runs were checked. Cheapest check without the
-   API: `git log -p --since=<date> -- backend/functions/health.json` and look at `failures`/`lastOk` for the 13
-   Workday boards; or `gh run list -R Yousif-M-M-H/job-alerts --workflow poll.yml --limit 20` and a few runs' "Poll
-   and alert" logs (expect `open jobs` lines, no `RATE LIMITED`). Target: every Workday board succeeds on 95%+ of
-   checks over 24 h, and SEL's `failures` in `backend/functions/health.json` stays at 0.
-   - If `429`s come back: first rerun the curl-vs-Python comparison (10+ requests per client), then try raising
-     `REQUEST_INTERVAL_SECONDS` (8-10 s) and/or lowering `MAX_BOARDS_PER_RUN` to 2.
-   - Microsoft is paused (see the companies table); its new-grad roles can still arrive through the new-grad list.
-   - Check run time stays well under the 15 min timeout (`gh run list` shows durations).
-2. **Telegram is quiet.** The daily 🟢 message (after 13:00 UTC) should list few or no "Problems", with only a handful
-   of ⚠️/✅ messages a day. Ten Workday boards were still in `warned` on 2026-11-20 00:15 UTC; each
-   clears with one "✅ Working again" after 3 good checks in a row (about 90 min at 30-min intervals).
-3. **Alerts look right.** Over a week, alerts should be entry-level roles, more of them from SEL and the other Workday
-   companies.
+### Do first in a new session: check the new sources
+1. **New-grad alerts arrive and look right.** Over a few days, most Telegram alerts should come from the two lists
+   ("Company: Title"). Check they are entry-level US software roles and that the H-1B line looks right for known
+   companies. Quick count without the API: `git log -p --since=<date> -- backend/functions/state.json` and count new
+   IDs under `newgrad_simplify` / `newgrad_vanshb03`.
+   - Too many alerts: raise `minScore` for the two list entries only (e.g. 70).
+   - Too few (the scorer sees no job description, so it may score low): look at `BELOW THRESHOLD` lines in a few
+     run logs; consider `minScore: 50` for the lists only.
+   - Clearance-only defense jobs (Peraton, SAIC, Wyetech...) can't be caught by the free check without a
+     description; if they annoy, add a company exclude list for the list entries.
+2. **Health stays quiet.** Workday 95%+ of checks (`health.json` history); few ⚠️/✅ messages; the daily 🟢 message
+   lists no "Problems". If Workday `429`s come back: rerun the curl-vs-Python comparison (10+ requests per client)
+   before changing pacing.
+3. **Timing:** most new-grad roles for May 2027 grads are posted from about August to October; late November is
+   quiet, so judge volume against that.
 
 ### Remaining work, in priority order
-4. **Log job titles** (not the scorer's reasons) for alerted and title-rejected jobs, so alert quality and the title
-   filter can be judged from the logs (now only IDs and scores are logged). Titles are public, so this is safe in a
-   public repo. Example gap: SEL rejected 68 of 76 new jobs on title, and the logs can't show which.
-5. **Drop the duplicate board:** all 26 `itron_early` jobs are also on `itron`. Remove `itron_early` or skip jobs
-   already alerted with the same company + title + location (also catches reposts with a new ID).
-6. **Weekly near-miss list** (scores 45-59) to tune `minScore: 60`; scores bunch at 22/35/42/62/72.
-7. **Early-career boards:** add companies' separate new-grad/university boards, but only ones that are not copies of
-   the main board (see 5).
-8. **👍 / 👎 buttons** on Telegram alerts, read with `getUpdates` each run; feed 👎 reasons into scoring. Also
+4. **H-1B as a filter, not just a tag:** optionally skip, or score lower, jobs whose employer has no H-1B record,
+   once the tag has been checked on real alerts (name matching is approximate).
+5. **Duplicates across sources:** the same job can come from both lists, or a list and a company board. Skip an alert
+   when the same company + title + location was alerted in the last few weeks (also catches reposts). Same for
+   `itron_early` (all its jobs were also on `itron`).
+6. **Log job titles** (not the scorer's reasons) for alerted and title-rejected jobs, so quality can be judged from
+   the logs. Titles are public, so this is safe in a public repo.
+7. **Weekly near-miss list** (scores 45-59) to tune `minScore`.
+8. **speedyapply/2027-SWE-College-Jobs** (Markdown tables) if the two lists are not enough.
+9. **👍 / 👎 buttons** on Telegram alerts, read with `getUpdates` each run; feed 👎 reasons into scoring. Also
    `/status` and `/pause <company>` commands.
-9. **More companies:** power/grid companies like SEL with a real H-1B record for software roles (h1bdata.info).
-   Already rejected for rare or no sponsorship: Woodward, nVent, Xylem/Sensus, Badger Meter. For any company named,
-   check its job system (Workday / Greenhouse / Lever / Ashby / iCIMS) and H-1B record, then add.
-10. **Reminders before it stops:** Telegram reminder 2 weeks before the GitHub token expires (2027-02-09), and turn on
-    cron-job.org's failure email.
+10. **Reminders before it stops:** Telegram reminder 2 weeks before the GitHub token expires (2027-02-09), and turn
+    on cron-job.org's failure email.
 11. **Failure counts:** a board skipped because another Workday board already got a `429` counts as a failure
     (`poll_all` in `cli.py`), which inflates `failures` in `health.json`.
 
