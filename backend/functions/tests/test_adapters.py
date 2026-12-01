@@ -104,6 +104,7 @@ def test_every_configured_company_builds_an_adapter():
         "We are unable to sponsor applicants.",
         "Must be authorized to work without employer sponsorship.",
         "Sponsorship is not available for this position.",
+        "Ability to obtain a security clearance.",  # clearances need US citizenship, so not possible on H-1B
     ],
 )
 def test_dealbreaker_phrases_are_detected(text):
@@ -114,7 +115,6 @@ def test_dealbreaker_phrases_are_detected(text):
     "text",
     [
         "Build Python services on Azure.",
-        "Ability to obtain a security clearance.",
         "We offer visa sponsorship.",
         "Active member of a team. Clearance sale.",
     ],

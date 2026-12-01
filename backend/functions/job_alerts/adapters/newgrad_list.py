@@ -8,19 +8,28 @@ The list has no job descriptions: the scorer sees company, title, locations, cat
 Rows without a category (vanshb03's list) are kept for the title filter.
 Rows the list marks as not sponsoring or needing US citizenship are dropped here.
 """
+import logging
+import time
 from dataclasses import replace
 from datetime import datetime, timezone
 from typing import Any
 
-from ..models import Job
+from ..models import Job, JobSummary
 from .base import AdapterError
 from .feed import FeedAdapter, require
-from .http import fetch_json_value
+from .http import fetch_json_curl, fetch_json_value
+from .posting_text import posting_text
+from .workday import REQUEST_INTERVAL_SECONDS
 
 LISTINGS_URL = "https://raw.githubusercontent.com/{board}/dev/.github/scripts/listings.json"
 CATEGORIES = frozenset({"Software", "Software Engineering", "Hardware", "AI/ML/Data"})
 NO_SPONSORSHIP = frozenset({"Does Not Offer Sponsorship", "U.S. Citizenship is Required"})
 REQUIRED_KEYS = ("id", "company_name", "title", "url")
+NO_DESCRIPTION_NOTE = (
+    "Source: a community list of new-grad roles. There is no full job description; "
+    "judge from the company, title, locations and degrees."
+)
+logger = logging.getLogger(__name__)
 
 
 def _is_wanted(row: Any) -> bool:
@@ -46,8 +55,7 @@ def _description(row: dict[str, Any]) -> str:
         f"Company: {row['company_name']}\n"
         f"Category: {row.get('category', '')}\n"
         f"Degrees: {degrees}\n"
-        f"Source: a community list of new-grad roles. There is no full job description; "
-        f"judge from the company, title, locations and degrees."
+        f"{NO_DESCRIPTION_NOTE}"
     )
 
 
@@ -62,3 +70,26 @@ class NewGradListAdapter(FeedAdapter):
         title = f"{row['company_name']}: {row['title']}"
         job = self._job(row["id"], title, tuple(row.get("locations") or ()), row["url"], _description(row))
         return replace(job, posted_on=_posted_on(row), employer=row["company_name"])
+
+    def _fetch_workday(self, url: str) -> Any:
+        """Same pacing as the Workday board adapter: Workday rate-limits quick requests."""
+        last = getattr(self, "_last_workday_at", None)
+        if last is not None:
+            time.sleep(max(0.0, last + REQUEST_INTERVAL_SECONDS - time.monotonic()))
+        try:
+            return fetch_json_curl("GET", url)
+        finally:
+            self._last_workday_at = time.monotonic()
+
+    def get_job(self, summary: JobSummary) -> Job:
+        """Adds the real posting when its job system has an API, so the clearance/citizenship/
+        sponsorship checks and the scorer can read it. A failed fetch never blocks the job."""
+        job = super().get_job(summary)
+        try:
+            text = posting_text(job.url, lambda url: fetch_json_value(self._session, "GET", url), self._fetch_workday)
+        except AdapterError as error:
+            logger.warning("%s: posting text for job %s not fetched: %s", self._company_id, job.id, error)
+            return job
+        if not text:
+            return job
+        return replace(job, description_text=job.description_text.replace(NO_DESCRIPTION_NOTE, f"Full posting:\n{text}"))

@@ -1,0 +1,125 @@
+"""Full posting text for new-grad list jobs, fetched from the job system the list links to."""
+import pytest
+
+from job_alerts.adapters.base import AdapterError
+from job_alerts.adapters.newgrad_list import NO_DESCRIPTION_NOTE, NewGradListAdapter
+from job_alerts.adapters.posting_text import posting_text
+from job_alerts.filters import has_dealbreaker
+from job_alerts.models import JobSummary
+
+WORKDAY = "https://globalhr.wd5.myworkdayjobs.com/en-US/rec_rtx_ext_gateway/job/US-IA-CEDAR-RAPIDS/Software-Engineer-1_01812345?source=Simplify"
+WORKDAY_API = "https://globalhr.wd5.myworkdayjobs.com/wday/cxs/globalhr/rec_rtx_ext_gateway/job/US-IA-CEDAR-RAPIDS/Software-Engineer-1_01812345"
+
+
+class Fetcher:
+    def __init__(self, payloads: dict[str, object]):
+        self.payloads, self.calls = payloads, []
+
+    def __call__(self, url: str):
+        self.calls.append(url)
+        if url not in self.payloads:
+            raise AdapterError(f"unexpected {url}")
+        return self.payloads[url]
+
+
+def fetch(url, payloads, workday_payloads=None):
+    plain, workday = Fetcher(payloads), Fetcher(workday_payloads or {})
+    return posting_text(url, plain, workday), plain.calls, workday.calls
+
+
+def test_workday_link_uses_the_job_api_through_the_workday_fetcher():
+    text, plain, workday = fetch(WORKDAY, {}, {WORKDAY_API: {"jobPostingInfo": {"jobDescription": "<p>Build <b>C++</b></p>"}}})
+    assert text == "Build C++" and workday == [WORKDAY_API] and plain == []
+
+
+@pytest.mark.parametrize("url", [
+    "https://boards.greenhouse.io/acme/jobs/123?gh_src=x",
+    "https://job-boards.greenhouse.io/acme/jobs/123",
+    "https://boards.greenhouse.io/embed/job_app?for=acme&token=123",
+])
+def test_greenhouse_links(url):
+    payload = {"content": "&lt;p&gt;Must be a U.S. citizen&lt;/p&gt;"}
+    text, _, _ = fetch(url, {"https://boards-api.greenhouse.io/v1/boards/acme/jobs/123": payload})
+    assert text == "Must be a U.S. citizen"
+
+
+def test_lever_link():
+    payload = {"descriptionPlain": "About", "lists": [{"text": "Needs", "content": "<li>Rust</li>"}], "additionalPlain": "Visa: no"}
+    text, _, _ = fetch("https://jobs.lever.co/acme/abc-123/apply", {"https://api.lever.co/v0/postings/acme/abc-123?mode=json": payload})
+    assert text == "About\nNeeds\nRust\nVisa: no"
+
+
+def test_ashby_link_finds_the_job_on_the_board():
+    payload = {"jobs": [{"id": "other", "descriptionPlain": "x"}, {"id": "abc-123", "descriptionPlain": "Python role"}]}
+    text, _, _ = fetch("https://jobs.ashbyhq.com/acme/abc-123/application", {"https://api.ashbyhq.com/posting-api/job-board/acme": payload})
+    assert text == "Python role"
+
+
+def test_unsupported_link_gives_empty_text_without_requests():
+    assert fetch("https://spacedynamicslaboratory.applytojob.com/apply/17Au/Embedded", {}) == ("", [], [])
+
+
+@pytest.mark.parametrize("payload", [{}, {"jobPostingInfo": "x"}, ["list"]])
+def test_unexpected_payload_raises(payload):
+    with pytest.raises(AdapterError):
+        fetch(WORKDAY, {}, {WORKDAY_API: payload})
+
+
+def _list_adapter(monkeypatch, url: str, fetched: str | Exception) -> NewGradListAdapter:
+    row = {"id": "r1", "company_name": "RTX", "title": "Software Engineer 1", "url": url, "active": True,
+           "is_visible": True, "category": "Software", "locations": ["Cedar Rapids, IA"], "sponsorship": "Other"}
+    monkeypatch.setattr("job_alerts.adapters.newgrad_list.fetch_json_value", lambda *a, **k: [row])
+
+    def fake_posting_text(link, plain, workday):
+        if isinstance(fetched, Exception):
+            raise fetched
+        return fetched
+
+    monkeypatch.setattr("job_alerts.adapters.newgrad_list.posting_text", fake_posting_text)
+    adapter = NewGradListAdapter("newgrad_simplify", "SimplifyJobs/New-Grad-Positions")
+    adapter.list_jobs()
+    return adapter
+
+
+def test_list_job_gets_the_full_posting_so_the_free_check_can_read_it(monkeypatch):
+    adapter = _list_adapter(monkeypatch, WORKDAY, "U.S. citizenship is required for this role.")
+    job = adapter.get_job(JobSummary("r1", "RTX: Software Engineer 1", "", "r1"))
+    assert NO_DESCRIPTION_NOTE not in job.description_text
+    assert "Company: RTX" in job.description_text and "Full posting:" in job.description_text
+    assert has_dealbreaker(job.description_text)
+
+
+@pytest.mark.parametrize("fetched", ["", AdapterError("HTTP 404")])
+def test_list_job_keeps_the_list_description_when_no_posting_is_found(monkeypatch, fetched):
+    adapter = _list_adapter(monkeypatch, WORKDAY, fetched)
+    job = adapter.get_job(JobSummary("r1", "RTX: Software Engineer 1", "", "r1"))
+    assert NO_DESCRIPTION_NOTE in job.description_text
+
+
+# Wording taken from real postings (Northrop Grumman, RTX, CAE, Booz Allen, Veradigm, BRG), 2026-12-01.
+@pytest.mark.parametrize("text", [
+    "U.S. citizenship is required, as only U.S. citizens are authorized to access information",
+    "Must be able to obtain and maintain a U.S. Government Secret clearance and (SCI) access -U.S. Citizenship Required",
+    "Be able to obtain a U.S. Government security clearance (U.S. citizenship is a pre-requisite).",
+    "Due to U.S. Government contract requirements, only U.S. citizens are eligible for this role.",
+    "This job requires a U.S. Person. A U.S. Person is a lawful permanent resident",
+    "Ability to obtain a Secret clearance",
+    "Incumbent must be eligible for DoD Personal Security Clearance.",
+    "Active and transferable U.S. government issued security clearance is required prior to start date.",
+    "Candidates must be a US citizen.",
+    "Visa Sponsorship is not offered for this position.",
+    "verification of their legal right to work in the U.S. without sponsorship.",
+])
+def test_dealbreaker_wording_from_real_postings(text):
+    assert has_dealbreaker(text)
+
+
+@pytest.mark.parametrize("text", [
+    "CLEARANCE REQUIRED FOR START: No CLEARANCE TYPE: None TRAVEL: Yes",
+    "U.S. Citizen, U.S. Person, or Immigration Status Requirements: None",
+    "without regard to race, color, national origin, citizenship status, disability",
+    "No security clearance is required for this position.",
+    "We sponsor visas and welcome international students.",
+])
+def test_harmless_wording_is_not_a_dealbreaker(text):
+    assert not has_dealbreaker(text)

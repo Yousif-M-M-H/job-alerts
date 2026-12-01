@@ -19,10 +19,14 @@ class LeverAdapter(FeedAdapter):
         places = categories.get("allLocations") or [categories.get("location", "")]
         # The country code (e.g. "US") helps the USA-only filter when a city is ambiguous.
         locations = (*places, row.get("country", ""))
-        sections = [
-            row.get("descriptionPlain", ""),
-            *(part for item in row.get("lists") or [] for part in (item.get("text", ""), html_to_text(item.get("content", "")))),
-            row.get("additionalPlain", ""),
-        ]
-        description = "\n".join(section.strip() for section in sections if section and section.strip())
-        return self._job(row["id"], row["text"], locations, row["hostedUrl"], description)
+        return self._job(row["id"], row["text"], locations, row["hostedUrl"], lever_description(row))
+
+
+def lever_description(row: dict) -> str:
+    """Lever splits a posting into an intro, titled lists and a closing part."""
+    sections = [
+        row.get("descriptionPlain", ""),
+        *(part for item in row.get("lists") or [] for part in (item.get("text", ""), html_to_text(item.get("content", "")))),
+        row.get("additionalPlain", ""),
+    ]
+    return "\n".join(section.strip() for section in sections if section and section.strip())

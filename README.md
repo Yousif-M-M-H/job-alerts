@@ -61,6 +61,15 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
 
 All companies: USA locations only, alert threshold `minScore: 60`.
 
+**Clearance, citizenship and sponsorship (free check, `has_dealbreaker` in `filters.py`).** A job is skipped
+before scoring when its description says it won't sponsor, needs U.S. citizenship, permanent residency or "U.S.
+person" status (ITAR), or needs **any** security clearance, including "ability to obtain" one: clearances need
+citizenship, so none of these work on H-1B. The wording comes from real postings (Northrop Grumman, RTX, CAE, Booz
+Allen...); a match is ignored when its sentence says "no"/"not" first ("No security clearance is required").
+Northrop's "CLEARANCE REQUIRED FOR START: No" header, RTX's "U.S. Citizen, U.S. Person, or Immigration Status
+Requirements:" heading and equal-opportunity lines ("citizenship status") don't trigger it. The scorer has the same
+rule. Skipped jobs show in the run log as `CLEARANCE/SPONSORSHIP <id> <title>`.
+
 **New-grad lists (added 2026-11-30).** The company boards above post very few US entry-level software jobs: from
 Nov 20 to 29, SEL had 2 new jobs passing the title filter, Generac 3 and Trimble 4, and most of ABB's and
 Caterpillar's were outside the US. Simplify's community list of new-grad roles (`newgrad_list.py`) adds about
@@ -71,8 +80,13 @@ Caterpillar's were outside the US. Simplify's community list of new-grad roles (
 - Kept: active rows in the Software, Software Engineering, Hardware or AI/ML/Data categories, or with no category
   (vanshb03; the title filter decides). Dropped: rows the list
   marks "Does Not Offer Sponsorship" or "U.S. Citizenship is Required" (almost all say "Other", i.e. unknown).
-- The list has **no job descriptions**, so scoring sees only company, title, locations and degrees, and the free
-  clearance/sponsorship check can't catch defense jobs that need a clearance (Peraton, SAIC, Wyetech...).
+- The list has **no job descriptions**. Since 2026-12-01 the bot fetches the real posting when the link is on
+  Workday, Greenhouse, Lever or Ashby (`adapters/posting_text.py`, about half the lists' software links; Workday
+  through curl, 5 s apart). The free check and the scorer then read the full text. Other links (iCIMS, Oracle,
+  applytojob.com, BambooHR...) or a failed fetch (Sierra Nevada's Workday answers `403`) keep the list-only
+  description, so the job still goes through unchecked. Replay on 2026-12-01: of that morning's 5 list alerts, the 4
+  on Workday would have been blocked (Boeing, RTX, Veradigm, BRG); of 35 recent list jobs with supported links, 33
+  postings were fetched and 12 blocked, all correctly.
 - Each list's first run is a baseline (marks the listed jobs seen, sends nothing); only jobs added later alert.
 - Also checked and not added: `speedyapply/2027-SWE-College-Jobs` (9.7k stars; Markdown tables only, no JSON, so
   parsing would break on layout changes: add it only if the two lists are not enough) and `jobright-ai` (2026 list
@@ -171,8 +185,9 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
    - Too many alerts: raise `minScore` for the two list entries only (e.g. 70).
    - Too few (the scorer sees no job description, so it may score low): look at `BELOW THRESHOLD` lines in a few
      run logs; consider `minScore: 50` for the lists only.
-   - Clearance-only defense jobs (Peraton, SAIC, Wyetech...) can't be caught by the free check without a
-     description; if they annoy, add a company exclude list for the list entries.
+   - Clearance and no-sponsorship jobs are now caught when the list links to Workday, Greenhouse, Lever or
+     Ashby. If ones on other job systems (applytojob.com, iCIMS...) still annoy, fetch those pages too, or add a
+     company exclude list for the list entries.
    - Known small issues seen 2026-11-30: H-1B matching misses some names ("M&T Bank" shows no record; it likely
      files as Manufacturers and Traders Trust), so a few known aliases may be worth adding. vanshb03 links are its
      own short links (`go.vansh.nyc/...`) that redirect to the real posting. A list title can hide seniority (AEP

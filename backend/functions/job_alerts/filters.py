@@ -57,8 +57,40 @@ def is_us_job(locations: Iterable[str]) -> bool:
     return not known or any(_is_us_location(location) for location in known)
 
 
+# Requirements an H-1B holder can't meet: citizenship, "U.S. person" status, or any clearance (even one
+# obtained later: clearances need citizenship). Wording from real postings, 2026-12-01. A match is
+# ignored when its sentence says "no"/"not" before it ("No security clearance is required").
+_US = r"(?:u\.?\s?s\.?|united\s+states)"
+_REQUIREMENT_PATTERNS = tuple(
+    re.compile(pattern, re.IGNORECASE)
+    for pattern in (
+        r"\bcitizenship\s+(?:is\s+)?(?:a\s+)?(?:required|pre-?requisite|mandatory)",
+        rf"\bonly\s+{_US}\s+citizens\b",
+        rf"\bmust\s+be\s+(?:a\s+)?{_US}\s+citizen",
+        rf"\brequires?\s+(?:a\s+|an\s+)?{_US}\s+(?:citizen|person)\b",
+        r"\b(?:obtain|maintain|eligible\s+for|eligibility\s+for)\s+(?:and\s+maintain\s+)?(?:an?\s+|the\s+)?"
+        r"(?:[\w./()-]+\s+){0,5}?clearance\b",
+        r"\bclearance\s+is\s+required\b",
+    )
+)
+_SENTENCE_START = re.compile(r"[.;:!?\n](?=[^.;:!?\n]*$)")
+_NEGATION = re.compile(r"\b(?:no|not|n['’]t)\b", re.IGNORECASE)
+
+
+def _is_negated(text: str, match_start: int) -> bool:
+    before = text[:match_start]
+    sentence_start = _SENTENCE_START.search(before)
+    return bool(_NEGATION.search(before[sentence_start.end() if sentence_start else 0:]))
+
+
 def has_dealbreaker(description: str) -> bool:
-    return any(pattern.search(description) for pattern in _DEALBREAKER_PATTERNS)
+    if any(pattern.search(description) for pattern in _DEALBREAKER_PATTERNS):
+        return True
+    return any(
+        not _is_negated(description, match.start())
+        for pattern in _REQUIREMENT_PATTERNS
+        for match in pattern.finditer(description)
+    )
 
 
 def _has_term(text: str, terms: Iterable[str]) -> bool:
