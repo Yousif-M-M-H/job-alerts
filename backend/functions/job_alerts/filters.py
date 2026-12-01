@@ -7,7 +7,9 @@ from .models import TitleLocationFilter
 # Looking for new-grad roles: skip senior titles for every company before scoring (fewer useless
 # alerts, lower API cost). Checked before titleAlways, which would otherwise let in
 # "Senior Software Engineer". Whole words, so "Leadership Program" still passes.
-SENIOR_TITLE_TERMS = ("senior", "sr", "staff", "principal", "lead", "manager")
+# Directors and internships too (since 2026-12-01): company boards list them, and only full-time
+# entry-level roles are wanted (internships for summer 2027 start after the May 2027 graduation).
+SENIOR_TITLE_TERMS = ("senior", "sr", "staff", "principal", "lead", "manager", "director", "intern", "internship")
 
 
 # Clear statements that a job needs an active clearance or won't sponsor. Free, and works

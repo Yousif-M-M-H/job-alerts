@@ -273,6 +273,11 @@ def test_empty_location_filter_allows_all():
         "Principal Software Engineer",
         "Lead Software Developer",
         "Software Engineering Manager",
+        # Company boards (added 2026-12-01) also list these; only full-time entry-level roles are wanted.
+        "Director of Software Engineering, CPBU",
+        "2027 Summer Internship – Software Engineer",
+        "Software Engineer Intern",
+        "IT Engineer Intern (Early Careers Summer 2027)",
     ],
 )
 def test_senior_titles_rejected_even_when_title_always_matches(title):

@@ -34,7 +34,7 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
   daily "🟢 still running" message after 13:00 UTC. (Before 2026-11-19 a single success cleared a warning, so boards
   that got through now and then sent ~300 messages a day; replaying Nov 16-19 with the new rules gives 5-10.)
 
-## Companies watched (18 companies + 2 new-grad lists, 21 boards, `backend/functions/companies.json`)
+## Companies watched (51 companies + 2 new-grad lists, 54 boards, `backend/functions/companies.json`)
 
 | id | Company | ATS adapter | Notes |
 |---|---|---|---|
@@ -60,6 +60,19 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
 | newgrad_vanshb03 | New-grad list (hundreds of companies) | newgrad_list | `vanshb03/New-Grad-2027` `listings.json`, same format; `checkEveryMinutes: 15` |
 
 All companies: USA locations only, alert threshold `minScore: 60`.
+
+**33 Greenhouse/Lever/Ashby boards (added 2026-12-01, `checkEveryMinutes: 30`, Simplify's title filter).** Picked
+from the boards the Simplify list has ever linked to (1,293 companies known to hire new grads), keeping those with
+10+ H-1B approvals (121), then ranked by open US jobs passing the title filter that neither list carries:
+Palantir, OpenAI, Zoox, Axon, DoorDash, Verkada, Sierra, Point72, Jane Street, Sony Interactive Entertainment,
+Cerebras, Snowflake, Scale AI, Pure Storage, Twitch, Robinhood, Affirm, SharkNinja, Aeva, SiTime, Aurora Innovation,
+Torc Robotics, Nimble Robotics, Plaid, CLEAR, Appian, LG Electronics, HP Inc., Spotify, Virtu Financial, Akuna
+Capital, Planet, Zscaler. All 33 list in ~11 s together. Left out: Accenture Federal (clearance; its H-1B count is
+all of Accenture), ALTEN (consulting, layout roles), Prolific (freelance gigs), Harvey (legal), Radiant and Archer
+(nuclear / aircraft, likely export control), Hearst, Brillio, Natera (few relevant jobs). The H-1B name match is
+rough (short names like "Sierra" can match other filers), so counts were only used to shortlist.
+Since boards also list them, **director and intern/internship titles are always skipped** (`SENIOR_TITLE_TERMS`).
+To add more: the same script idea works on vanshb03's history once its short links are resolved.
 
 **Clearance, citizenship and sponsorship (free check, `has_dealbreaker` in `filters.py`).** A job is skipped
 before scoring when its description says it won't sponsor, needs U.S. citizenship, permanent residency or "U.S.
