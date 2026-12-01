@@ -1881,5 +1881,705 @@
     "minScore": 60,
     "paused": false,
     "checkEveryMinutes": 30
+  },
+  {
+    "id": "veeva",
+    "name": "Veeva Systems",
+    "ats": "lever",
+    "atsConfig": {
+      "board": "veeva"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "lucid_motors",
+    "name": "Lucid Motors",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "lucidmotors"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "figma",
+    "name": "Figma",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "figma"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "tower_research",
+    "name": "Tower Research Capital",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "towerresearchcapital"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "woven",
+    "name": "Woven by Toyota",
+    "ats": "lever",
+    "atsConfig": {
+      "board": "woven-by-toyota"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "chime",
+    "name": "Chime",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "chime"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "cohere",
+    "name": "Cohere",
+    "ats": "ashby",
+    "atsConfig": {
+      "board": "cohere"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "sigma",
+    "name": "Sigma Computing",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "sigmacomputing"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "drw",
+    "name": "DRW",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "drweng"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "2k",
+    "name": "2K Games",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "2k"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "whoop",
+    "name": "WHOOP",
+    "ats": "ashby",
+    "atsConfig": {
+      "board": "whoop"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "applied_intuition",
+    "name": "Applied Intuition",
+    "ats": "ashby",
+    "atsConfig": {
+      "board": "applied"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "sambanova",
+    "name": "SambaNova Systems",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "sambanovasystems"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "rubrik",
+    "name": "Rubrik",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "rubrik"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "quora",
+    "name": "Quora",
+    "ats": "ashby",
+    "atsConfig": {
+      "board": "quora"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "five_rings",
+    "name": "Five Rings",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "fiveringsllc"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "stubhub",
+    "name": "StubHub",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "stubhubinc"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "weride",
+    "name": "WeRide",
+    "ats": "lever",
+    "atsConfig": {
+      "board": "weride"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "pmg",
+    "name": "PMG",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "pmg"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
+  },
+  {
+    "id": "koddi",
+    "name": "Koddi",
+    "ats": "greenhouse",
+    "atsConfig": {
+      "board": "koddi"
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 60,
+    "paused": false,
+    "checkEveryMinutes": 30
   }
 ]

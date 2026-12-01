@@ -34,7 +34,7 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
   daily "🟢 still running" message after 13:00 UTC. (Before 2026-11-19 a single success cleared a warning, so boards
   that got through now and then sent ~300 messages a day; replaying Nov 16-19 with the new rules gives 5-10.)
 
-## Companies watched (51 companies + 2 new-grad lists, 54 boards, `backend/functions/companies.json`)
+## Companies watched (71 companies + 2 new-grad lists, 74 boards, `backend/functions/companies.json`)
 
 | id | Company | ATS adapter | Notes |
 |---|---|---|---|
@@ -72,7 +72,16 @@ all of Accenture), ALTEN (consulting, layout roles), Prolific (freelance gigs), 
 (nuclear / aircraft, likely export control), Hearst, Brillio, Natera (few relevant jobs). The H-1B name match is
 rough (short names like "Sierra" can match other filers), so counts were only used to shortlist.
 Since boards also list them, **director and intern/internship titles are always skipped** (`SENIOR_TITLE_TERMS`).
-To add more: the same script idea works on vanshb03's history once its short links are resolved.
+
+**20 more boards from vanshb03's history (added 2026-12-01 night, same settings).** Its 2,380 past jobs (845
+companies) were resolved with `redirect_location` (and the Greenhouse `gh_jid` lookup) to 282 Greenhouse/Lever/Ashby
+boards; those with 5+ H-1B approvals not already watched were ranked the same way: Veeva (2027 new-grad starts),
+Lucid Motors, Figma, Tower Research Capital, Woven by Toyota, Chime, Cohere, Sigma Computing, DRW, 2K Games, WHOOP
+(embedded), Applied Intuition, SambaNova, Rubrik, Quora, Five Rings, StubHub, WeRide, PMG, Koddi. All 20 list in
+~7 s. Left out: ALTEN, Harvey, Sparksoft (clearance), ASM and Glean (field-service / solutions roles), Clark, Pure,
+D3, N1, Realm (H-1B count is probably another employer with that short name), and boards with 0-1 open matches
+(Cloudflare, Klaviyo, Niantic, Marqeta, Rockstar...). Applied Intuition passes 148 titles and DRW 52: watch their
+Haiku cost.
 
 **Clearance, citizenship and sponsorship (free check, `has_dealbreaker` in `filters.py`).** A job is skipped
 before scoring when its description says it won't sponsor, needs U.S. citizenship, permanent residency or "U.S.
@@ -209,6 +218,7 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
   vanshb03 postings read for 21 of 60 jobs (was 0), 5 skipped, all correctly.
 - `5766e543` **33 Greenhouse/Lever/Ashby boards** (see that section) + **director and intern/internship titles
   always skipped**. Each board's first check is a baseline (marks jobs seen, sends nothing).
+- **20 more boards from vanshb03's history** (see that section), same baseline behaviour.
 
 ### Do first in a new session
 1. **Check `d9015292` and `5766e543` on real runs.** Don't download every run's log (see "Notes for analysis
@@ -217,7 +227,7 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
    `gh run view <id> -R Yousif-M-M-H/job-alerts --log | grep -E "ALERTED|BELOW THRESHOLD|CLEARANCE/SPONSORSHIP|DUPLICATE|BASELINE|not fetched|FAILED"`.
    - vanshb03 jobs should now get `CLEARANCE/SPONSORSHIP` lines too. `not fetched` warnings naming `go.vansh.nyc` or
      `boards.greenhouse.io/embed` mean the link lookup broke (`_real_link` in `adapters/posting_text.py`).
-   - The 33 boards: one `BASELINE` line each, then new jobs. After about a week, pause (`"paused": true`) boards that
+   - The 33 + 20 boards: one `BASELINE` line each, then new jobs. After about a week, pause (`"paused": true`) boards that
      only produce `BELOW THRESHOLD` (likely the big ones: OpenAI, Palantir, Jane Street), and note which give alerts.
      Every new job past the title filter costs one Claude Haiku call.
    - Any alert that turns out to need citizenship/clearance: open the link. Either its job system isn't read
@@ -237,13 +247,12 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
    quiet, so judge volume against that.
 
 ### Remaining work, in priority order
-5. **Add Garmin** (checked 2026-12-01): its careers site (`careers.garmin.com`, Jibe/iCIMS) has a JSON API,
+5. **Garmin: declined by the user (2026-12-01), don't add unless asked.** For reference: its careers site (`careers.garmin.com`, Jibe/iCIMS) has a JSON API,
    `GET https://careers.garmin.com/api/jobs?keywords=software&page=1&limit=100` (`jobs[].data`: `title`, `country`,
    ...). 41 of its 53 non-senior US software jobs were on neither list, many embedded/C++ (levels: "Engineer 1" is
    entry). Needs a small Jibe adapter, which also fits AMD (`careers.amd.com`, little value: lists cover it).
-6. **More boards the same way:** the 33 came from Simplify's history only. vanshb03's history (resolve its short
-   links with `redirect_location` first) and boards with 5-9 H-1B approvals are the next pool; embedded/hardware
-   companies first. **TI** (Oracle Recruiting):
+6. **More boards the same way:** Simplify's (10+ H-1B) and vanshb03's (5+ H-1B) histories are done. Next pool:
+   Simplify boards with 5-9 H-1B approvals; embedded/hardware companies first. **TI** (Oracle Recruiting):
    `https://edbz.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=CX,keyword=software,limit=25`
    works (249 software jobs) but needs an Oracle adapter. **Micron** (`micron.wd1.myworkdayjobs.com/micron/External`)
    and **Analog Devices** (`analogdevices.wd1.../analogdevices/External`) are Workday config entries only, but each
