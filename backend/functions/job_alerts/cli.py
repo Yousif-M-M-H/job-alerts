@@ -6,6 +6,7 @@ import argparse
 import json
 import logging
 import os
+import re
 import sys
 from collections.abc import Callable
 from datetime import datetime, timezone
@@ -33,23 +34,55 @@ H1B_SPONSORS = ROOT / "h1b_sponsors.json"  # built by scripts/build_h1b.py
 MAX_BOARDS_PER_RUN = {"workday": 3}
 
 
-def _print_result(result: PollResult) -> None:
-    print(f"\n{result.company_id}: {result.total_listed} open jobs")
+MAX_LOGGED_TITLE = 120
+_CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
+
+
+def _safe_title(title: str) -> str:
+    """Titles come from outside (anyone can edit the community lists): one line, no control
+    characters, so a title can't fake log lines or GitHub workflow commands ("::error::")."""
+    one_line = " ".join(_CONTROL_CHARS.sub(" ", title).split())
+    return one_line if len(one_line) <= MAX_LOGGED_TITLE else one_line[: MAX_LOGGED_TITLE - 3] + "..."
+
+
+def result_lines(result: PollResult) -> tuple[str, ...]:
+    """Workflow logs are public: IDs, scores and job titles, never the scorer's reason."""
     if result.is_baseline:
-        print(f"  BASELINE: all marked seen, nothing alerted. {len(result.baseline_title_matches)} pass the title filter.")
-        return
-    print(
+        return (f"  BASELINE: all marked seen, nothing alerted. {len(result.baseline_title_matches)} pass the title filter.",)
+    title = dict(result.titles)
+    named = lambda job_id: f"{job_id}  {_safe_title(title.get(job_id, ''))}".rstrip()
+    summary = (
         f"  new {result.new_count}, alerted {len(result.candidates)}, rejected by title "
         f"{len(result.rejected_title)}, by location {len(result.rejected_location)}, "
         f"by clearance/sponsorship {len(result.rejected_dealbreaker)}, "
         f"duplicate {len(result.rejected_duplicate)}, "
         f"by score {len(result.rejected_score)}, failed {len(result.failed_ids)}"
     )
-    # Workflow logs are public: IDs and scores only, never the reason.
-    for job, score in zip(result.candidates, result.alerted_scores):
-        print(f"  ALERTED {job.id}  score {'none' if score is None else score}")
-    for job_id, score in result.rejected_score:
-        print(f"  BELOW THRESHOLD {job_id}  score {score}")
+    alerted = tuple(
+        f"  ALERTED {job.id}  score {'none' if score is None else score}  {_safe_title(job.title)}"
+        for job, score in zip(result.candidates, result.alerted_scores)
+    )
+    below = tuple(
+        f"  BELOW THRESHOLD {job_id}  score {score}  {_safe_title(title.get(job_id, ''))}".rstrip()
+        for job_id, score in result.rejected_score
+    )
+    rejected = tuple(
+        f"  {label} {named(job_id)}"
+        for label, ids in (
+            ("DUPLICATE", result.rejected_duplicate),
+            ("CLEARANCE/SPONSORSHIP", result.rejected_dealbreaker),
+            ("LOCATION REJECTED", result.rejected_location),
+            ("TITLE REJECTED", result.rejected_title),
+        )
+        for job_id in ids
+    )
+    return (summary, *alerted, *below, *rejected)
+
+
+def _print_result(result: PollResult) -> None:
+    print(f"\n{result.company_id}: {result.total_listed} open jobs")
+    for line in result_lines(result):
+        print(line)
 
 
 def _build_scorer() -> Scorer:

@@ -72,3 +72,4 @@ class PollResult:
     alerted_scores: tuple[int | None, ...] = ()
     baseline_title_matches: tuple[JobSummary, ...] = ()
     failed_ids: tuple[str, ...] = ()
+    titles: tuple[tuple[str, str], ...] = ()  # (job ID, title) of each new job, for the run log

@@ -109,4 +109,5 @@ def poll_company(company: Company, adapter: Adapter, store: Store, score_job: Sc
         candidates=tuple(candidates),
         alerted_scores=tuple(alerted_scores),
         failed_ids=tuple(failed_ids),
+        titles=tuple((summary.id, summary.title) for summary in new_jobs),
     )

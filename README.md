@@ -186,15 +186,13 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
 ### Remaining work, in priority order
 4. **H-1B as a filter, not just a tag:** optionally skip, or score lower, jobs whose employer has no H-1B record,
    once the tag has been checked on real alerts (name matching is approximate).
-5. **Log job titles** (not the scorer's reasons) for alerted and title-rejected jobs, so quality can be judged from
-   the logs. Titles are public, so this is safe in a public repo.
-6. **Weekly near-miss list** (scores 45-59) to tune `minScore`.
-7. **speedyapply/2027-SWE-College-Jobs** (Markdown tables) if the two lists are not enough.
-8. **👍 / 👎 buttons** on Telegram alerts, read with `getUpdates` each run; feed 👎 reasons into scoring. Also
+5. **Weekly near-miss list** (scores 45-59) to tune `minScore`.
+6. **speedyapply/2027-SWE-College-Jobs** (Markdown tables) if the two lists are not enough.
+7. **👍 / 👎 buttons** on Telegram alerts, read with `getUpdates` each run; feed 👎 reasons into scoring. Also
    `/status` and `/pause <company>` commands.
-9. **Reminders before it stops:** Telegram reminder 2 weeks before the GitHub token expires (2027-02-09), and turn
+8. **Reminders before it stops:** Telegram reminder 2 weeks before the GitHub token expires (2027-02-09), and turn
     on cron-job.org's failure email.
-10. **Failure counts:** a board skipped because another Workday board already got a `429` counts as a failure
+9. **Failure counts:** a board skipped because another Workday board already got a `429` counts as a failure
     (`poll_all` in `cli.py`), which inflates `failures` in `health.json`.
 
 ### Notes for analysis sessions
@@ -220,6 +218,12 @@ gh workflow run poll.yml -R Yousif-M-M-H/job-alerts
 ```
 
 Runs: https://github.com/Yousif-M-M-H/job-alerts/actions/workflows/poll.yml
+
+Each new job gets a log line with its ID and title (`result_lines` in `cli.py`): `ALERTED <id>  score 75  <title>`,
+`BELOW THRESHOLD`, `DUPLICATE`, `CLEARANCE/SPONSORSHIP`, `LOCATION REJECTED` and `TITLE REJECTED`. The scorer's reasons
+are never logged (the repo is public). Titles are cut to one line of at most 120 characters with control characters
+removed, so a list entry can't fake log lines or GitHub `::workflow commands::`. To judge quality over a few days:
+`gh run view <id> --log | grep -E "ALERTED|BELOW THRESHOLD"`.
 
 A run is red only when it sends a new Telegram "Not working" warning, so each real incident gives one red run. Single blips (timeouts, 5xx, a `429` rate
 limit) stay green but are still logged as `<company>: FAILED: ...` or `<company>: RATE LIMITED ...`.
