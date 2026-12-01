@@ -2,7 +2,8 @@
 
 The new-grad lists have no descriptions, so the clearance/citizenship/sponsorship checks had nothing
 to read. About half the lists' software links are on Workday, Greenhouse, Ashby or Lever (2026-12-01),
-which serve a posting as JSON. Other links give "" and the job keeps its list-only description.
+which serve a posting as JSON; short links and Greenhouse jobs on company sites are looked up first
+(_real_link). Other links give "" and the job keeps its list-only description.
 """
 import html
 import re
@@ -15,6 +16,9 @@ from .http import html_to_text
 from .lever import lever_description
 
 FetchJson = Callable[[str], Any]
+Redirect = Callable[[str], str]
+
+SHORT_LINK_HOSTS = frozenset({"go.vansh.nyc"})
 
 _WORKDAY = re.compile(r"^([\w-]+)\.wd\d+\.myworkdayjobs\.com$")
 _WORKDAY_PATH = re.compile(r"^/(?:[a-z]{2}-[A-Z]{2}/)?([^/]+)/(job/.+)$")
@@ -73,10 +77,29 @@ def _ashby(path: str, fetch_json: FetchJson) -> str:
     return job.get("descriptionPlain") or html_to_text(job.get("descriptionHtml") or "")
 
 
-def posting_text(url: str, fetch_json: FetchJson, fetch_workday: FetchJson) -> str:
+def _real_link(url: str, redirect: Redirect) -> str:
+    """The job system's own link behind a short link or a company careers page, else the link itself.
+
+    - vanshb03's links are all go.vansh.nyc short links (855 of 855 on 2026-12-01).
+    - Some Greenhouse jobs show on the company's site ("gruve.ai/careers/?gh_jid=123"). The board name
+      can't be guessed from the domain (25 of 51 domains worked), but Greenhouse's embed link
+      redirects to "...?for=<board>&token=<id>" (101 of 103 Simplify links; the other 2 had closed).
+      A short link can lead to such a page too (9 of 150 vanshb03 links), so both steps can apply.
+    """
+    link = redirect(url) if (urlsplit(url).hostname or "") in SHORT_LINK_HOSTS else url
+    parts = urlsplit(link)
+    host = parts.hostname or ""
+    job_id = parse_qs(parts.query).get("gh_jid", [""])[0]
+    if job_id.isdigit() and not host.endswith("greenhouse.io"):
+        return redirect(f"https://boards.greenhouse.io/embed/job_app?token={job_id}")
+    return link
+
+
+def posting_text(url: str, fetch_json: FetchJson, fetch_workday: FetchJson, redirect: Redirect) -> str:
     """'' for links on other job systems. Raises AdapterError when a supported fetch fails.
-    fetch_workday is separate because Workday needs curl and pacing (see workday.py)."""
-    parts = urlsplit(url)
+    fetch_workday is separate because Workday needs curl and pacing (see workday.py).
+    redirect gives where a link redirects to ('' if it doesn't), without following it."""
+    parts = urlsplit(_real_link(url, redirect))
     host = parts.hostname or ""
     if host.endswith(".myworkdayjobs.com"):
         return _workday(host, parts.path, fetch_workday).strip()

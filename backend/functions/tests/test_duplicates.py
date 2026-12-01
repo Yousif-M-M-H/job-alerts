@@ -1,4 +1,5 @@
 """The same job from two sources (two new-grad lists, or a list and a company board) alerts once."""
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -88,6 +89,26 @@ def test_below_threshold_job_does_not_block_a_later_copy(store):
                  lambda c, j, s: sent.append(j.id))
     poll(LIST_B, list_job(LIST_B.id, "v1"), store, sent, [])
     assert sent == ["v1"]
+
+
+def test_job_skipped_for_citizenship_blocks_its_copy_from_another_list(store):
+    # Sparksoft, 2026-12-01: Simplify's copy had the posting and was skipped; vanshb03's copy had none and alerted.
+    sent, scored = [], []
+    baseline(store, LIST_A, LIST_B)
+    skipped = poll(LIST_A, replace(list_job(LIST_A.id, "a1"), description_text="Only U.S. citizens are eligible."),
+                   store, sent, scored)
+    copy = poll(LIST_B, list_job(LIST_B.id, "v1"), store, sent, scored)
+    assert skipped.rejected_dealbreaker == ("a1",)
+    assert copy.rejected_duplicate == ("v1",) and sent == [] and scored == []
+
+
+def test_job_the_scorer_calls_a_dealbreaker_blocks_its_copy(store):
+    sent = []
+    baseline(store, LIST_A, LIST_B)
+    poll_company(LIST_A, OneJobAdapter(list_job(LIST_A.id, "a1")), store, lambda job: JobScore(0, "no", True),
+                 lambda c, j, s: sent.append(j.id))
+    poll(LIST_B, list_job(LIST_B.id, "v1"), store, sent, [])
+    assert sent == []
 
 
 @pytest.mark.parametrize(

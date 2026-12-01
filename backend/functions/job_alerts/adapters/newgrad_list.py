@@ -17,7 +17,7 @@ from typing import Any
 from ..models import Job, JobSummary
 from .base import AdapterError
 from .feed import FeedAdapter, require
-from .http import fetch_json_curl, fetch_json_value
+from .http import fetch_json_curl, fetch_json_value, redirect_location
 from .posting_text import posting_text
 from .workday import REQUEST_INTERVAL_SECONDS
 
@@ -86,7 +86,8 @@ class NewGradListAdapter(FeedAdapter):
         sponsorship checks and the scorer can read it. A failed fetch never blocks the job."""
         job = super().get_job(summary)
         try:
-            text = posting_text(job.url, lambda url: fetch_json_value(self._session, "GET", url), self._fetch_workday)
+            text = posting_text(job.url, lambda url: fetch_json_value(self._session, "GET", url), self._fetch_workday,
+                                lambda url: redirect_location(self._session, url))
         except AdapterError as error:
             logger.warning("%s: posting text for job %s not fetched: %s", self._company_id, job.id, error)
             return job

@@ -68,15 +68,19 @@ def poll_company(company: Company, adapter: Adapter, store: Store, score_job: Sc
             if not is_us_job(job.locations) or not passes_location(job.locations, company.filter):
                 rejected_location.append(summary.id)
                 continue
+            # A job skipped for clearance/citizenship/sponsorship is remembered like a sent alert, so its
+            # copy from a source without the posting text (Sparksoft, 2026-12-01) doesn't alert either.
+            key = alert_key(company, job)
             if has_dealbreaker(job.description_text):
+                store.record_alert(key, datetime.now(timezone.utc))
                 rejected_dealbreaker.append(summary.id)
                 continue
-            key = alert_key(company, job)
             if store.was_alerted(key, datetime.now(timezone.utc)):
                 rejected_duplicate.append(summary.id)
                 continue
             score = score_job(job)
             if score is not None and score.is_dealbreaker:
+                store.record_alert(key, datetime.now(timezone.utc))
                 rejected_dealbreaker.append(summary.id)
                 continue
             if score is not None and score.score < company.min_score:

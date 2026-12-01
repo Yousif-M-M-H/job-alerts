@@ -87,6 +87,13 @@ Caterpillar's were outside the US. Simplify's community list of new-grad roles (
   description, so the job still goes through unchecked. Replay on 2026-12-01: of that morning's 5 list alerts, the 4
   on Workday would have been blocked (Boeing, RTX, Veradigm, BRG); of 35 recent list jobs with supported links, 33
   postings were fetched and 12 blocked, all correctly.
+- **Links that need a lookup first (added 2026-12-01, `_real_link` in `posting_text.py`):** every vanshb03 link is
+  a `go.vansh.nyc` short link, and some Greenhouse jobs sit on the company's own site (`gruve.ai/careers/?gh_jid=…`).
+  The bot reads where the link redirects (one `HEAD`, not followed) and, for `gh_jid`, asks Greenhouse's
+  `boards.greenhouse.io/embed/job_app?token=<id>`, which redirects to the board name (101 of 103 Simplify links;
+  guessing it from the domain worked for only 25 of 51 domains). Live check: vanshb03 postings read for 21 of 60
+  sampled jobs (was 0), 5 skipped, all correctly (Palantir clearance; Qumulo, Makai Labs, M&T Bank no sponsorship).
+  Why: on 2026-12-01, Gruve (citizens only) and Sparksoft (Public Trust clearance) alerted because of these links.
 - Each list's first run is a baseline (marks the listed jobs seen, sends nothing); only jobs added later alert.
 - Also checked and not added: `speedyapply/2027-SWE-College-Jobs` (9.7k stars; Markdown tables only, no JSON, so
   parsing would break on layout changes: add it only if the two lists are not enough) and `jobright-ai` (2026 list
@@ -110,8 +117,9 @@ or both Itron boards) alerts once. Each source has its own job IDs, so the match
 Careers)" = "Itron"), and titles with case and punctuation dropped. Location is not compared (sources write it
 differently), so one title at one employer in two cities alerts once. Sent alerts are kept for 30 days in
 `state.json` under `"_alerted"`, which also skips reposts within a month. The check runs before scoring, so a
-duplicate costs no Claude call; the run log counts them as `duplicate N`. Only sent alerts count: a copy that
-scored below the threshold doesn't block another source's copy. On 2026-12-01, 90 of vanshb03's 783 open jobs
+duplicate costs no Claude call; the run log counts them as `duplicate N`. Sent alerts and jobs skipped for
+clearance/citizenship/sponsorship count (since 2026-12-01: Sparksoft was skipped from Simplify, which had the posting,
+then alerted from vanshb03, which didn't). A copy that scored below the threshold doesn't block another source's copy. On 2026-12-01, 90 of vanshb03's 783 open jobs
 matched a Simplify job. Different names for one company ("Micron" vs "Micron Technology") are not matched.
 
 The last 5 (added 2026-11-15) were picked for size (similar to SEL) and an H-1B record of sponsoring software
@@ -195,8 +203,7 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
      with a fetched posting now score on the full text; ones without still score on company + title only.
    - Too many weak alerts: raise `minScore` for the two list entries (e.g. 70).
    - Known small issues: H-1B matching misses some names ("M&T Bank" likely files as Manufacturers and Traders Trust);
-     vanshb03 links are its own short links (`go.vansh.nyc/...`), so their postings are **not fetched** (the short link
-     must be followed first: a cheap improvement); a list title can hide seniority (AEP job ending in "-Senior").
+     a list title can hide seniority (AEP job ending in "-Senior").
 3. **Health stays quiet.** Workday 95%+ of checks (`health.json` history); few ⚠️/✅ messages; the daily 🟢 message
    lists no "Problems". If Workday `429`s come back: rerun the curl-vs-Python comparison (10+ requests per client)
    before changing pacing. List postings on Workday add a few paced curl calls per run.
@@ -213,8 +220,8 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
    (`micron.wd1.myworkdayjobs.com/micron/External`) and **Analog Devices** (`analogdevices.wd1.../analogdevices/External`)
    are Workday config entries only (no code), but each extra Workday board slows the 3-per-run rotation. NVIDIA and
    Intel are on Workday too but the lists already carry them well; Qualcomm's Eightfold API returns `403`: skip.
-7. **Fetch postings for more list links:** follow vanshb03's `go.vansh.nyc` redirects; plain-HTML pages
-   (applytojob.com, iCIMS, BambooHR) so the free check covers more than half the list jobs.
+7. **Fetch postings for more list links:** plain-HTML pages (applytojob.com, iCIMS, BambooHR, Workable) and the big
+   own-site systems in vanshb03's links (TikTok/ByteDance, JHU APL) so the free check covers more list jobs.
 8. **H-1B as a filter, not just a tag:** optionally skip, or score lower, jobs whose employer has no H-1B record,
    once the tag has been checked on real alerts (name matching is approximate).
 9. **Weekly near-miss list** (scores 45-59) to tune `minScore`.

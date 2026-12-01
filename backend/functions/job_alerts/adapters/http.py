@@ -5,6 +5,7 @@ import time
 from collections.abc import Callable
 from html.parser import HTMLParser
 from typing import Any
+from urllib.parse import urljoin, urlsplit
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -18,6 +19,7 @@ RETRY_BACKOFF_SECONDS = 1.0
 TOO_MANY_REQUESTS = 429
 # 429 is deliberately not retried: retrying a rate limit only adds load and keeps us blocked.
 RETRY_STATUSES = (500, 502, 503, 504)
+REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
 USER_AGENT = "job-alerts/0.1"
 BLOCK_TAGS = frozenset({"p", "br", "li", "div", "ul", "ol", "h1", "h2", "h3", "h4", "tr"})
 
@@ -90,6 +92,20 @@ def fetch_json_value(session: requests.Session, method: str, url: str, **kwargs:
 
 def fetch_json(session: requests.Session, method: str, url: str, **kwargs: Any) -> dict[str, Any]:
     return _json_object(fetch_json_value(session, method, url, **kwargs), method, url)
+
+
+def redirect_location(session: requests.Session, url: str) -> str:
+    """Where a link redirects to, read from one HEAD request without following it.
+    '' when it doesn't redirect, or redirects anywhere but an https page."""
+    try:
+        response = session.head(url, allow_redirects=False, timeout=TIMEOUT_SECONDS)
+    except requests.RequestException as error:
+        raise AdapterError(f"HEAD {url} failed: {error}") from error
+    location = response.headers.get("Location") if response.status_code in REDIRECT_STATUSES else None
+    if not location:
+        return ""
+    target = urljoin(url, location)
+    return target if urlsplit(target).scheme == "https" else ""
 
 
 def _run_curl(
