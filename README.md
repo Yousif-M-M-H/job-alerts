@@ -16,8 +16,9 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
   HTTP/2) 60 of 60 `200`; `requests` and `httpx` (HTTP/1.1 and HTTP/2) `429` on 77 of 90. Same headers and
   User-Agent (`job-alerts/0.1`) everywhere, so it is how the client connects, not the server address or headers.
   The Workday adapter calls curl (`fetch_json_curl` in `adapters/http.py`); the other adapters still use `requests`.
-  If Workday starts returning `429` from GitHub again, rerun that comparison with a throwaway `workflow_dispatch`
-  workflow (repeat each client 10+ times: single requests misled us once, see below).
+  Workday `429`s came back on 2026-12-01 evening even with curl (~37% of checks worked; see "History in short"). If
+  they stay, rerun that comparison with a throwaway `workflow_dispatch` workflow (repeat each client 10+ times:
+  single requests misled us once, see below) before changing anything else.
 
 - **Trigger:** cron-job.org sends a POST to the workflow's `dispatches` API every 5 minutes. It uses a fine-grained
   token from the **Yousif-M-M-H** account (only `job-alerts`, Actions: read and write). The token **expires 2027-02-09**.
@@ -27,9 +28,12 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
   daily message) are committed by the workflow after every run (`.github/scripts/save-state.sh` rebases and
   retries a rejected push). Runs check out the latest `main`.
 - **Secrets (GitHub repo settings):** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `ANTHROPIC_API_KEY`, `CV_TEXT`.
-  The repo is public: never print the CV, scores' reasons or secrets to logs.
+  The repo is public: never print the CV, scores' reasons or secrets to logs. `CV_TEXT` is the plain text of the
+  résumé without phone, email or LinkedIn (last set 2026-12-01: SEL internship, TACA project, IEEE BigData paper). To
+  replace it: `gh secret set CV_TEXT -R Yousif-M-M-H/job-alerts < cv.txt` (keep `cv.txt` out of the repo).
 - **Health messages on Telegram:** "⚠️ Not working" once a company has failed 3 checks in a row **and** had no
-  successful check for an hour; "✅ Working again" only after 3 successes in a row; all changes in one run come as
+  successful check for an hour (**24 hours** if its failures are `429` rate limits, since 2026-12-01); boards skipped
+  because another board on the same job system just got a `429` don't count. "✅ Working again" only after 3 successes in a row; all changes in one run come as
   one message (`health.py`). A run is red only when it sends a new warning. Also a warning if scoring fails, and a
   daily "🟢 still running" message after 13:00 UTC. (Before 2026-11-19 a single success cleared a warning, so boards
   that got through now and then sent ~300 messages a day; replaying Nov 16-19 with the new rules gives 5-10.)
@@ -176,7 +180,7 @@ Epic Systems (only ~15 permanent role pages, nothing new to alert on).
 4. Run the tests, push, then trigger a run. A new company's first run is a **baseline**: it marks every current job
    as seen and sends nothing.
 
-## Status and next steps (updated 2026-12-01 evening, start a new session here)
+## Status and next steps (updated 2026-12-02, start a new session here)
 
 Context: I graduate in **May 2027** and want new-grad software/firmware/embedded roles in the US, and need H-1B
 sponsorship, so new-grad fit, sponsorship and speed matter most.
@@ -197,13 +201,15 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
   baseline 2,842 jobs), `4ad748b` Microsoft paused, `b1fc60e` vanshb03 list (~27 more a week; baseline 764) and the
   H-1B tag on every alert.
 - **2026-12-01: filtering and more boards.** `87906293` duplicate check, `7d6ed9b1` job titles in the run log,
-  `7260f785` real postings for list jobs + clearance/citizenship/sponsorship check, then the two below.
+  `7260f785` real postings for list jobs + clearance/citizenship/sponsorship check, then `d9015292` (link lookups),
+  `5766e543` (33 boards) and `c602f3bd` (20 boards from vanshb03's history), all described below. New résumé put in
+  `CV_TEXT` the same night (scores before it used the Nov 6 CV).
 - **2026-12-01 evening: Workday `429`s back.** From ~18:00 UTC only ~37% of Workday checks worked (21 of 57 in 4 h),
   and 9 boards were warned about in two hours, though each still got through now and then. Fix: a rate-limited board
   is warned about only after **24 h** without a success (`RATE_LIMITED_HOURS_BEFORE_WARNING` in `health.py`; other
   failures still 1 h); boards skipped after another board's `429` are no longer counted as failures (they stay due
   and go first next run); all Workday boards every **2 h** (`checkEveryMinutes: 120`). The 9 boards already warned
-  stay warned until 3 successes in a row.
+  stay warned until 3 successes in a row. Commit `4588b019`.
 
 ### First live results (2026-12-01, 46 runs that added jobs, 01:55-17:00 UTC; all runs green, no health warnings)
 | Source | New | Alerted | Below 60 | Clearance/sponsorship | Duplicate | Title/location rejected |
@@ -218,24 +224,26 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
   skipped). Fixed in `d9015292`.
 - The old company boards gave no alerts at all, hence the 33 new boards in `5766e543`.
 
-### Deployed 2026-12-01 evening, **not yet seen in a live run**
+### Deployed 2026-12-01 evening/night, **not yet checked on live runs**
 - `d9015292` **Postings behind short links and company-site Greenhouse links** (see "Links that need a lookup
   first") + **skipped jobs count for the duplicate check** (see "Duplicate check"). Live sample before pushing:
   vanshb03 postings read for 21 of 60 jobs (was 0), 5 skipped, all correctly.
 - `5766e543` **33 Greenhouse/Lever/Ashby boards** (see that section) + **director and intern/internship titles
   always skipped**. Each board's first check is a baseline (marks jobs seen, sends nothing).
-- **20 more boards from vanshb03's history** (see that section), same baseline behaviour.
+- `c602f3bd` **20 more boards from vanshb03's history** (see that section), same baseline behaviour.
+- **New résumé in `CV_TEXT`** (2026-12-01 23:02 UTC). Jobs scored before then keep their old scores.
+- `4588b019` **Quieter Workday rate-limit warnings** (see "History in short").
 
 ### Do first in a new session
-1. **Check `d9015292` and `5766e543` on real runs.** Don't download every run's log (see "Notes for analysis
-   sessions"): find the `state.json` commits after `5766e543` that added job IDs
+1. **Check `d9015292`, `5766e543` and `c602f3bd` on real runs.** Don't download every run's log (see "Notes for
+   analysis sessions"): find the `state.json` commits after `5766e543` that added job IDs
    (`git log --since=<push time> --numstat -- backend/functions/state.json`), then read those runs' logs:
    `gh run view <id> -R Yousif-M-M-H/job-alerts --log | grep -E "ALERTED|BELOW THRESHOLD|CLEARANCE/SPONSORSHIP|DUPLICATE|BASELINE|not fetched|FAILED"`.
    - vanshb03 jobs should now get `CLEARANCE/SPONSORSHIP` lines too. `not fetched` warnings naming `go.vansh.nyc` or
      `boards.greenhouse.io/embed` mean the link lookup broke (`_real_link` in `adapters/posting_text.py`).
-   - The 33 + 20 boards: one `BASELINE` line each, then new jobs. After about a week, pause (`"paused": true`) boards that
-     only produce `BELOW THRESHOLD` (likely the big ones: OpenAI, Palantir, Jane Street), and note which give alerts.
-     Every new job past the title filter costs one Claude Haiku call.
+   - The 33 + 20 boards: one `BASELINE` line each, then new jobs. After about a week, pause (`"paused": true`) boards
+     that only produce `BELOW THRESHOLD` (likely the big ones: OpenAI, Palantir, Jane Street, Applied Intuition, DRW),
+     and note which give alerts. Every new job past the title filter costs one Claude Haiku call.
    - Any alert that turns out to need citizenship/clearance: open the link. Either its job system isn't read
      (iCIMS, Workable, applytojob.com, BambooHR, TikTok/ByteDance sites...: see item 7), or the wording isn't in
      `_REQUIREMENT_PATTERNS` (`filters.py`): add it with a test in `tests/test_posting_text.py`, using the real sentence.
@@ -246,9 +254,12 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
    - Too many weak alerts: raise `minScore` (e.g. 70) for the sources that send them.
    - Known small issues: H-1B matching misses some names ("M&T Bank" likely files as Manufacturers and Traders Trust)
      and matches short names loosely ("Sierra"); a list title can hide seniority (AEP job ending in "-Senior").
-3. **Health stays quiet.** Workday 95%+ of checks (`health.json` history); few ⚠️/✅ messages; the daily 🟢 message
-   lists no "Problems". If Workday `429`s come back: rerun the curl-vs-Python comparison (10+ requests per client)
-   before changing pacing.
+3. **Health after `4588b019`.** Expected: no new ⚠️ for Workday unless a board goes a full day without a success;
+   "✅ Working again" messages as the 9 warned boards (sel, bentley, itron, abb, trimble, generac, caterpillar, adtran,
+   cognex) each get 3 successes in a row. Measure Workday's success rate from the logs (`RATE LIMITED` vs
+   `open jobs` lines for Workday ids). If it stays near 37% for days: rerun the curl-vs-Python comparison, and
+   consider pausing the Workday boards that never gave an alert (all of them so far): the lists and the
+   Greenhouse/Lever/Ashby boards are where alerts come from.
 4. **Timing:** most new-grad roles for May 2027 grads are posted from about August to October; late November is
    quiet, so judge volume against that.
 
