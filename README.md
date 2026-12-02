@@ -8,7 +8,7 @@ when a **new** job is posted that matches my CV. Each alert says how many new H-
 ```
 cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> python -m job_alerts.cli
   per company: list jobs -> skip seen IDs -> title filter -> details -> USA only -> clearance/sponsorship skip
-  -> Claude Haiku scores against the CV (0-100) -> score >= 60 -> Telegram alert -> save seen IDs (state.json)
+  -> Claude Haiku scores against the CV (0-100) -> score >= 50 -> Telegram alert -> save seen IDs (state.json)
 ```
 
 - **Workday requests go through curl (since 2026-11-19):** from GitHub's servers, Workday throttles Python HTTP
@@ -63,7 +63,9 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
 | newgrad_simplify | New-grad list (hundreds of companies) | newgrad_list | `SimplifyJobs/New-Grad-Positions` `listings.json`; `checkEveryMinutes: 15`; see below |
 | newgrad_vanshb03 | New-grad list (hundreds of companies) | newgrad_list | `vanshb03/New-Grad-2027` `listings.json`, same format; `checkEveryMinutes: 15` |
 
-All companies: USA locations only, alert threshold `minScore: 60`.
+All companies: USA locations only, alert threshold `minScore: 50` (was 60 until 2026-12-02: a filter audit of 19
+runs found the 93 title rejects and 10 location rejects all correct, while good fits scored 55 and were dropped,
+e.g. Emerson Firmware Engineer and Riverside Research Junior Software Engineer; jobs at 35 or below were real misfits).
 
 **33 Greenhouse/Lever/Ashby boards (added 2026-12-01, `checkEveryMinutes: 30`, Simplify's title filter).** Picked
 from the boards the Simplify list has ever linked to (1,293 companies known to hire new grads), keeping those with
@@ -250,8 +252,8 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
    - A good job wrongly skipped: find the sentence that matched and make the pattern narrower (there's a test list
      of harmless wording to extend).
 2. **Alert volume and quality** over a few days:
-   - Many `BELOW THRESHOLD` lines that look like good jobs: lower `minScore` (e.g. 50) for the two list entries.
-   - Too many weak alerts: raise `minScore` (e.g. 70) for the sources that send them.
+   - `minScore` went from 60 to 50 on all sources on 2026-12-02. If 50-59 alerts turn out weak, raise it back
+     (e.g. 55) for the sources that send them. The title filter was audited the same day and needs no change.
    - Known small issues: H-1B matching misses some names ("M&T Bank" likely files as Manufacturers and Traders Trust)
      and matches short names loosely ("Sierra"); a list title can hide seniority (AEP job ending in "-Senior").
 3. **Health after `4588b019`.** Expected: no new ⚠️ for Workday unless a board goes a full day without a success;

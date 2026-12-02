@@ -41,7 +41,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -76,7 +76,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": true,
     "checkEveryMinutes": 15
   },
@@ -112,7 +112,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false
   },
   {
@@ -139,7 +139,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false
   },
   {
@@ -170,7 +170,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false
   },
   {
@@ -200,7 +200,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -233,7 +233,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -267,7 +267,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -294,7 +294,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -331,7 +331,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -365,7 +365,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false
   },
   {
@@ -400,7 +400,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -437,7 +437,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -473,7 +473,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false
   },
   {
@@ -509,7 +509,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -545,7 +545,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -581,7 +581,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -617,7 +617,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -653,7 +653,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 120
   },
@@ -688,7 +688,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 15
   },
@@ -723,7 +723,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 15
   },
@@ -758,7 +758,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -793,7 +793,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -828,7 +828,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -863,7 +863,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -898,7 +898,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -933,7 +933,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -968,7 +968,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1003,7 +1003,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1038,7 +1038,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1073,7 +1073,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1108,7 +1108,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1143,7 +1143,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1178,7 +1178,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1213,7 +1213,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1248,7 +1248,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1283,7 +1283,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1318,7 +1318,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1353,7 +1353,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1388,7 +1388,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1423,7 +1423,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1458,7 +1458,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1493,7 +1493,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1528,7 +1528,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1563,7 +1563,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1598,7 +1598,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1633,7 +1633,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1668,7 +1668,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1703,7 +1703,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1738,7 +1738,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1773,7 +1773,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1808,7 +1808,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1843,7 +1843,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1878,7 +1878,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1913,7 +1913,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1948,7 +1948,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -1983,7 +1983,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2018,7 +2018,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2053,7 +2053,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2088,7 +2088,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2123,7 +2123,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2158,7 +2158,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2193,7 +2193,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2228,7 +2228,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2263,7 +2263,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2298,7 +2298,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2333,7 +2333,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2368,7 +2368,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2403,7 +2403,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2438,7 +2438,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2473,7 +2473,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2508,7 +2508,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2543,7 +2543,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   },
@@ -2578,7 +2578,7 @@
       ],
       "locations": []
     },
-    "minScore": 60,
+    "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
   }
