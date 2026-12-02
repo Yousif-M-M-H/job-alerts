@@ -93,6 +93,7 @@
   "bytedance|new grad 2027 software engineer infrastructure distributed storage": "2026-12-01T19:36:18.148578+00:00",
   "charles schwab|associate software development engineering": "2026-12-02T14:40:41.527763+00:00",
   "charles schwab|java developer": "2026-12-02T14:15:41.878191+00:00",
+  "charles schwab|jr software developer": "2026-12-02T14:45:52.435257+00:00",
   "coreintels|new grad software engineer": "2026-12-01T19:36:15.965306+00:00",
   "draper|system integration and test engineer": "2026-12-02T00:05:41.561152+00:00",
   "fullstory|data engineer": "2026-12-02T00:05:51.458361+00:00",
@@ -14894,6 +14895,7 @@
    "129374",
    "129376",
    "129377",
+   "129410",
    "129411",
    "129448",
    "129451",
@@ -15136,7 +15138,8 @@
    "132512",
    "132555",
    "132654",
-   "132655"
+   "132655",
+   "132657"
   ]
  },
  "sel": {
