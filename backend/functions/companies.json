@@ -43,7 +43,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 30
+    "checkEveryMinutes": 120
   },
   {
     "id": "microsoft",
@@ -202,7 +202,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 30
+    "checkEveryMinutes": 120
   },
   {
     "id": "itron",
@@ -235,7 +235,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 30
+    "checkEveryMinutes": 120
   },
   {
     "id": "itron_early",
@@ -269,7 +269,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 30
+    "checkEveryMinutes": 120
   },
   {
     "id": "bcbst",
@@ -296,7 +296,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 30
+    "checkEveryMinutes": 120
   },
   {
     "id": "caterpillar",
@@ -333,7 +333,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 30
+    "checkEveryMinutes": 120
   },
   {
     "id": "alaska",
@@ -402,7 +402,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 30
+    "checkEveryMinutes": 120
   },
   {
     "id": "abb",
@@ -439,7 +439,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 30
+    "checkEveryMinutes": 120
   },
   {
     "id": "schwab",
@@ -511,7 +511,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 60
+    "checkEveryMinutes": 120
   },
   {
     "id": "trimble",
@@ -547,7 +547,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 30
+    "checkEveryMinutes": 120
   },
   {
     "id": "cognex",
@@ -583,7 +583,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 30
+    "checkEveryMinutes": 120
   },
   {
     "id": "adtran",
@@ -619,7 +619,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 30
+    "checkEveryMinutes": 120
   },
   {
     "id": "generac",
@@ -655,7 +655,7 @@
     },
     "minScore": 60,
     "paused": false,
-    "checkEveryMinutes": 30
+    "checkEveryMinutes": 120
   },
   {
     "id": "newgrad_simplify",

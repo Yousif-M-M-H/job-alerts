@@ -1,7 +1,10 @@
 """Failure warnings fire once, recover once, and the daily message fires once a day."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
-from job_alerts.health import FAILURES_BEFORE_WARNING, SUCCESSES_BEFORE_RECOVERY, ScoringStatus, evaluate, scoring_status
+from job_alerts.health import (
+    FAILURES_BEFORE_WARNING, RATE_LIMITED_HOURS_BEFORE_WARNING, SUCCESSES_BEFORE_RECOVERY, ScoringStatus, evaluate,
+    scoring_status,
+)
 from job_alerts.models import PollResult
 
 MORNING = datetime(2026, 11, 6, 14, tzinfo=timezone.utc)
@@ -19,6 +22,28 @@ def test_warns_only_after_repeated_failures_and_only_once():
         health, messages = run(health, {"sel": False})
         sent.extend(messages)
     assert len(sent) == 1 and "sel" in sent[0]
+
+
+def test_rate_limited_board_warns_only_after_a_day_without_success():
+    # 2026-12-01: Workday 429s on ~60% of checks sent 9 warnings in two hours, though each board still got through.
+    last_ok = MORNING - timedelta(hours=RATE_LIMITED_HOURS_BEFORE_WARNING - 1)
+    health = {**SETTLED, "lastOk": {"sel": last_ok.isoformat()}}
+    for _ in range(FAILURES_BEFORE_WARNING + 3):
+        health, messages = evaluate(health, {"sel": False}, FINE, MORNING, rate_limited=frozenset({"sel"}))
+        assert messages == ()
+    later = MORNING + timedelta(hours=2)
+    _, messages = evaluate(health, {"sel": False}, FINE, later, rate_limited=frozenset({"sel"}))
+    assert len(messages) == 1 and "sel" in messages[0]
+
+
+def test_other_failures_still_warn_after_an_hour():
+    last_ok = MORNING - timedelta(hours=2)
+    health = {**SETTLED, "lastOk": {"sel": last_ok.isoformat()}}
+    sent = []
+    for _ in range(FAILURES_BEFORE_WARNING):
+        health, messages = evaluate(health, {"sel": False}, FINE, MORNING, rate_limited=frozenset({"other"}))
+        sent.extend(messages)
+    assert len(sent) == 1
 
 
 def test_success_resets_the_failure_count():

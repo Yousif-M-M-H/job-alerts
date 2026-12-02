@@ -69,9 +69,11 @@ def test_after_a_429_other_boards_on_the_same_system_are_skipped():
             raise RateLimitedError("429")
         return PollResult(company.id)
 
-    outcomes, _ = poll_all(companies, poll_one)
+    outcomes, _, rate_limited = poll_all(companies, poll_one)
     assert called == ["sel", "schwab"]
-    assert outcomes == {"sel": False, "cat": False, "schwab": True}
+    # "cat" was never asked, so it isn't a failure (2026-12-01: those skips caused most warnings).
+    assert outcomes == {"sel": False, "schwab": True}
+    assert rate_limited == frozenset({"sel"})
 
 
 def test_other_failures_do_not_skip_the_rest():
@@ -84,9 +86,10 @@ def test_other_failures_do_not_skip_the_rest():
         called.append(company.id)
         raise AdapterError("timeout")
 
-    outcomes, _ = poll_all(companies, poll_one)
+    outcomes, _, rate_limited = poll_all(companies, poll_one)
     assert called == ["sel", "cat"]
     assert outcomes == {"sel": False, "cat": False}
+    assert rate_limited == frozenset()
 
 
 def test_only_a_few_boards_per_job_system_run_each_time():

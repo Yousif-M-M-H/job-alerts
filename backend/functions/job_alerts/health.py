@@ -15,6 +15,8 @@ from .models import Company, PollResult
 
 FAILURES_BEFORE_WARNING = 3
 OUTAGE_MINUTES_BEFORE_WARNING = 60
+# A board only rate limited (429) still gets through now and then; warn only when it hasn't for a day.
+RATE_LIMITED_HOURS_BEFORE_WARNING = 24
 SUCCESSES_BEFORE_RECOVERY = 3
 DAILY_MESSAGE_HOUR_UTC = 13  # About 8-9 am in Chattanooga.
 INTERVAL_SLACK_MINUTES = 2  # Runs start a little late, so a 15-minute company isn't pushed to 20.
@@ -45,9 +47,15 @@ class _CompanyHealth:
     messages: list[str]
 
 
-def _is_down_long_enough(last_ok: str | None, now: datetime) -> bool:
+def _is_down_long_enough(last_ok: str | None, now: datetime, is_rate_limited: bool) -> bool:
     """No recorded success (old health file, new company): the failure count alone decides."""
-    return last_ok is None or now - datetime.fromisoformat(last_ok) >= timedelta(minutes=OUTAGE_MINUTES_BEFORE_WARNING)
+    if last_ok is None:
+        return True
+    allowed = (
+        timedelta(hours=RATE_LIMITED_HOURS_BEFORE_WARNING) if is_rate_limited
+        else timedelta(minutes=OUTAGE_MINUTES_BEFORE_WARNING)
+    )
+    return now - datetime.fromisoformat(last_ok) >= allowed
 
 
 def _summary(new_warnings: list[str], recovered: list[str]) -> list[str]:
@@ -60,7 +68,9 @@ def _summary(new_warnings: list[str], recovered: list[str]) -> list[str]:
     return ["\n".join(lines)] if lines else []
 
 
-def _update_companies(health: dict[str, Any], outcomes: dict[str, bool], now: datetime) -> _CompanyHealth:
+def _update_companies(
+    health: dict[str, Any], outcomes: dict[str, bool], rate_limited: frozenset[str], now: datetime
+) -> _CompanyHealth:
     """Warn after FAILURES_BEFORE_WARNING failures in a row once the last success is an hour old.
     All-clear only after SUCCESSES_BEFORE_RECOVERY successes in a row, so a board that gets through
     now and then stays in one 'not working' state instead of flipping (2026-11-16..19: ~1,100 messages).
@@ -86,7 +96,7 @@ def _update_companies(health: dict[str, Any], outcomes: dict[str, bool], now: da
             continue
         failures[company_id] = old_failures.get(company_id, 0) + 1
         is_due = failures[company_id] >= FAILURES_BEFORE_WARNING and _is_down_long_enough(
-            old_last_ok.get(company_id), now
+            old_last_ok.get(company_id), now, company_id in rate_limited
         )
         if is_due and not is_warned:
             new_warnings.append(company_id)
@@ -116,10 +126,10 @@ def _daily_message(last_sent: str, now: datetime, board_count: int, warned: list
 
 def evaluate(
     health: dict[str, Any], outcomes: dict[str, bool], status: ScoringStatus, now: datetime,
-    board_count: int | None = None,
+    board_count: int | None = None, rate_limited: frozenset[str] = frozenset(),
 ) -> tuple[dict[str, Any], tuple[str, ...]]:
-    """Returns the new health and the messages to send."""
-    companies = _update_companies(health, outcomes, now)
+    """Returns the new health and the messages to send. `rate_limited`: companies whose failure was a 429."""
+    companies = _update_companies(health, outcomes, rate_limited, now)
     scoring_warned, scoring_messages = _update_scoring(bool(health.get("scoringWarned")), status)
     last_sent = health.get("lastDailyMessage", "")
     daily = _daily_message(last_sent, now, len(outcomes) if board_count is None else board_count, companies.warned)

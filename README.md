@@ -38,7 +38,7 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
 
 | id | Company | ATS adapter | Notes |
 |---|---|---|---|
-| sel | Schweitzer Engineering Labs | workday | all Workday boards: `checkEveryMinutes: 30` (see Open issue) |
+| sel | Schweitzer Engineering Labs | workday | all Workday boards: `checkEveryMinutes: 120` (since 2026-12-01; see "History in short") |
 | microsoft | Microsoft | eightfold | **paused 2026-11-30**: only 47% of checks succeeded (Nov 20-29) and it caused most ⚠️/✅ messages. Undo: `"paused": false` |
 | mesa | Mesa | ukg_pro | |
 | profisee | Profisee (the CBIZ20626 board) | ukg_ready | |
@@ -51,7 +51,7 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
 | asurion | Asurion | workday | |
 | abb | ABB | workday | `searchText: software` (full board is 2000+) |
 | schwab | Charles Schwab | icims | HTML (`career-schwab.icims.com`, full board ~300 jobs, 7 pages). Its Workday tenant needs a login |
-| zebra | Zebra Technologies | workday | `wd501` host; `searchText: software`, `checkEveryMinutes: 60`. Its site rate-limits GitHub's servers (works from a home connection); if hourly still fails, pause it |
+| zebra | Zebra Technologies | workday | `wd501` host; `searchText: software`, `checkEveryMinutes: 120`. Its site rate-limits GitHub's servers (works from a home connection); if it still fails, pause it |
 | trimble | Trimble | workday | |
 | cognex | Cognex | workday | |
 | adtran | ADTRAN | workday | |
@@ -198,6 +198,12 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
   H-1B tag on every alert.
 - **2026-12-01: filtering and more boards.** `87906293` duplicate check, `7d6ed9b1` job titles in the run log,
   `7260f785` real postings for list jobs + clearance/citizenship/sponsorship check, then the two below.
+- **2026-12-01 evening: Workday `429`s back.** From ~18:00 UTC only ~37% of Workday checks worked (21 of 57 in 4 h),
+  and 9 boards were warned about in two hours, though each still got through now and then. Fix: a rate-limited board
+  is warned about only after **24 h** without a success (`RATE_LIMITED_HOURS_BEFORE_WARNING` in `health.py`; other
+  failures still 1 h); boards skipped after another board's `429` are no longer counted as failures (they stay due
+  and go first next run); all Workday boards every **2 h** (`checkEveryMinutes: 120`). The 9 boards already warned
+  stay warned until 3 successes in a row.
 
 ### First live results (2026-12-01, 46 runs that added jobs, 01:55-17:00 UTC; all runs green, no health warnings)
 | Source | New | Alerted | Below 60 | Clearance/sponsorship | Duplicate | Title/location rejected |
@@ -269,8 +275,7 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
     `/status` and `/pause <company>` commands.
 12. **Reminders before it stops:** Telegram reminder 2 weeks before the GitHub token expires (2027-02-09), and turn
     on cron-job.org's failure email.
-13. **Small fixes:** a board skipped because another Workday board already got a `429` counts as a failure
-    (`poll_all` in `cli.py`), which inflates `failures` in `health.json`. Every run warns that
+13. **Small fixes:** every run warns that
     `actions/checkout@v4` and `actions/setup-python@v5` target Node.js 20: move to `checkout@v5` / `setup-python@v6`
     in `poll.yml`.
 

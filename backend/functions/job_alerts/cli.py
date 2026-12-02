@@ -30,7 +30,7 @@ DEFAULT_STATE = ROOT / "state.json"
 DEFAULT_HEALTH = ROOT / "health.json"
 H1B_SPONSORS = ROOT / "h1b_sponsors.json"  # built by scripts/build_h1b.py
 # Workday boards are paced (5 s per request), so a run checks only a few of them. Ones not reached
-# stay due and go first next run, so all 13 Workday boards are covered within their 30-minute interval.
+# stay due and go first next run, so all 13 Workday boards are covered within their 2-hour interval.
 MAX_BOARDS_PER_RUN = {"workday": 3}
 
 
@@ -134,10 +134,10 @@ def main() -> int:
 
     store = JsonStore(args.state)
     score_job = _build_scorer()
-    outcomes, results = poll_all(
+    outcomes, results, rate_limited = poll_all(
         due, lambda company: poll_company(company, build_adapter(company), store, score_job, notify)
     )
-    new_warned = _report_health(args.health, health, outcomes, results, notify, board_count=len(selected))
+    new_warned = _report_health(args.health, health, outcomes, results, rate_limited, notify, board_count=len(selected))
     return exit_code(health.get("warned", []), new_warned)
 
 
@@ -157,26 +157,29 @@ def cap_per_ats(
 
 def poll_all(
     companies: list[Company], poll_one: Callable[[Company], PollResult]
-) -> tuple[dict[str, bool], tuple[PollResult, ...]]:
+) -> tuple[dict[str, bool], tuple[PollResult, ...], frozenset[str]]:
     """Poll each company. One company failing must not stop the others.
+    Returns outcomes, results, and the companies that got a 429 (health waits longer to warn about those).
 
     After a 429, the other boards on the same job system (e.g. every Workday board) are skipped
     for this run: they share the rate limit, so asking again only keeps us blocked longer.
-    They still count as a failed check, like the 429 they would almost surely get.
+    Skipped boards get no outcome: they weren't checked, so they stay due and go first next run
+    (counting them as failures sent most of the 2026-12-01 warnings).
     """
     outcomes: dict[str, bool] = {}
     results: list[PollResult] = []
     rate_limited_ats: set[str] = set()
+    rate_limited: set[str] = set()
     for company in companies:
         if company.ats in rate_limited_ats:
             print(f"\n{company.id}: RATE LIMITED, skipped: {company.ats} already returned 429 this run", file=sys.stderr)
-            outcomes[company.id] = False
             continue
         try:
             result = poll_one(company)
         except RateLimitedError as error:
             print(f"\n{company.id}: RATE LIMITED, will retry next run: {error}", file=sys.stderr)
             rate_limited_ats = rate_limited_ats | {company.ats}
+            rate_limited = rate_limited | {company.id}
             outcomes[company.id] = False
             continue
         except AdapterError as error:
@@ -186,7 +189,7 @@ def poll_all(
         _print_result(result)
         results.append(result)
         outcomes[company.id] = not result.failed_ids
-    return outcomes, tuple(results)
+    return outcomes, tuple(results), frozenset(rate_limited)
 
 
 def exit_code(old_warned: list[str], new_warned: list[str]) -> int:
@@ -199,12 +202,12 @@ def exit_code(old_warned: list[str], new_warned: list[str]) -> int:
 
 def _report_health(
     path: Path, health: dict, outcomes: dict[str, bool], results: tuple[PollResult, ...],
-    notify: TelegramNotifier, board_count: int,
+    rate_limited: frozenset[str], notify: TelegramNotifier, board_count: int,
 ) -> list[str]:
     """Saves new health only once its messages are sent, so a failed send retries next run.
     Returns the companies now warned about."""
     now = datetime.now(timezone.utc)
-    new_health, messages = evaluate(health, outcomes, scoring_status(results), now, board_count)
+    new_health, messages = evaluate(health, outcomes, scoring_status(results), now, board_count, rate_limited)
     try:
         for message in messages:
             notify.send_text(message)
