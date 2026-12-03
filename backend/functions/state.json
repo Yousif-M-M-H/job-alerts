@@ -137,6 +137,8 @@
   "rtx|systems engineer 1 air combat test training": "2026-12-02T03:05:55.029054+00:00",
   "rtx|systems engineer 2 navy radars": "2026-12-02T23:51:29.368223+00:00",
   "schneider electric|engineer i software": "2026-12-01T23:50:41.538232+00:00",
+  "schweitzer engineering laboratories|associate software engineer test emphasis": "2026-12-03T17:52:17.874765+00:00",
+  "schweitzer engineering laboratories|software engineer firmware multiple openings": "2026-12-03T17:52:15.347570+00:00",
   "schweitzer engineering laboratories|software engineer full stack multiple openings": "2026-12-03T01:51:57.013807+00:00",
   "scout ai|new grad 2027 software engineer agent harnessing": "2026-12-02T00:06:39.511999+00:00",
   "scout ai|research engineer simulation": "2026-12-03T08:05:30.987683+00:00",
@@ -15488,6 +15490,7 @@
    "2023-13348",
    "2024-14804",
    "2024-14989",
+   "2024-15013",
    "2025-15807",
    "2025-15837",
    "2025-16200",
@@ -15575,6 +15578,7 @@
    "2026-21871",
    "2026-21885",
    "2026-21918",
+   "2026-21952",
    "2026-21990",
    "2026-22029",
    "2026-22054",
@@ -15755,6 +15759,7 @@
    "2026-23874",
    "2026-23880",
    "2026-23883",
+   "2026-23884",
    "2026-23887",
    "2026-23898",
    "2026-23910",
@@ -15965,11 +15970,13 @@
    "2026-25938",
    "2026-25956",
    "2026-25967",
+   "2026-26144",
    "2026-26148",
    "2026-26149",
    "2026-26150",
    "2026-26151",
-   "2026-26152"
+   "2026-26152",
+   "2026-26153"
   ]
  },
  "sharkninja": {
