@@ -89,6 +89,7 @@
  "_alerted": {
   "abb|software developer": "2026-12-01T19:33:04.791631+00:00",
   "air|data engineer": "2026-12-03T00:05:41.016665+00:00",
+  "bluecross blueshield of tennessee|associate data engineer i": "2026-12-03T20:20:45.879843+00:00",
   "bluecross blueshield of tennessee|associate data engineer ii": "2026-12-02T18:15:40.268248+00:00",
   "boeing|entry level software engineer developer": "2026-12-01T00:10:57.809043+00:00",
   "booz allen|lab technician test engineer": "2026-12-02T23:51:53.898448+00:00",
@@ -2619,6 +2620,7 @@
    "R-52041",
    "R-52049",
    "R-52053",
+   "R-52056",
    "R-52060",
    "R-52064",
    "R-52065",
@@ -2626,6 +2628,8 @@
    "R-52077",
    "R-52091",
    "R-52118",
+   "R-52187",
+   "R-52197",
    "R-52210",
    "R-52220",
    "R-52259"
