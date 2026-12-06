@@ -13,6 +13,7 @@ from ..models import Job, JobScore
 logger = logging.getLogger(__name__)
 
 MODEL = "claude-haiku-5-5"
+EFFORT = "high"  # Haiku 5.5 defaults to "medium"; high judges fit better for a few dollars a month
 MAX_TOKENS = 4000
 TIMEOUT_SECONDS = 60
 MIN_SCORE, MAX_SCORE = 0, 100
@@ -70,6 +71,7 @@ class ClaudeScorer:
                 system=SYSTEM_PROMPT,
                 messages=[{"role": "user", "content": _build_prompt(self._cv_text, job)}],
                 output_format=_ScoreOutput,
+                output_config={"effort": EFFORT},
             )
         except (anthropic.APIError, ValidationError, ValueError) as error:
             logger.warning("job %s not scored: %s", job.id, type(error).__name__)

@@ -305,3 +305,14 @@ def test_scorer_prompt_targets_new_grad_roles():
     system = captured["system"]
     assert "May 2027" in system
     assert "New Grad" in system and "3-5+ years" in system
+
+
+def test_scorer_requests_high_effort():
+    captured = {}
+
+    def capture(**kwargs):
+        captured.update(kwargs)
+        return SimpleNamespace(parsed_output=SimpleNamespace(score=80, reason="ok", dealbreaker=False), stop_reason="end_turn")
+
+    ClaudeScorer("cv", fake_client(capture))(JOB)
+    assert captured["output_config"] == {"effort": "high"}

@@ -8,7 +8,7 @@ when a **new** job is posted that matches my CV. Each alert says how many new H-
 ```
 cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> python -m job_alerts.cli
   per company: list jobs -> skip seen IDs -> title filter -> details -> USA only -> clearance/sponsorship skip
-  -> Claude Haiku scores against the CV (0-100) -> score >= 50 -> Telegram alert -> save seen IDs (state.json)
+  -> Claude Haiku 5.5 (effort high) scores against the CV (0-100) -> score >= 50 -> Telegram alert -> save seen IDs (state.json)
 ```
 
 - **Workday requests go through curl (since 2026-11-19):** from GitHub's servers, Workday throttles Python HTTP
