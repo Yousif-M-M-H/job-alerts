@@ -25,12 +25,17 @@ class ListAdapter:
         return Job(summary.id, "newgrad", summary.title, ("Austin, TX",), "https://x.test", "text", employer=employer)
 
 
-@pytest.mark.parametrize("name", ["SynergisticIT", "SynergisticIT Inc.", "Synergistic IT, LLC", "SYNERGISTICIT"])
+@pytest.mark.parametrize("name", [
+    "SynergisticIT", "SynergisticIT Inc.", "Synergistic IT, LLC", "SYNERGISTICIT",
+    # Staffing firms seen in Adzuna's first run (2026-12-06), and a training firm like SynergisticIT.
+    "Actalent", "Manpower Engineering", "Mindlance", "US Tech Solutions, Inc.", "The Computer Merchant, Ltd",
+    "Computer Merchant, Ltd., The", "Revature",
+])
 def test_blocked_employer_matches_cleaned_names(name):
     assert is_blocked_employer(name)
 
 
-@pytest.mark.parametrize("name", ["Garmin", "Synergy Software", "", "Synopsys"])
+@pytest.mark.parametrize("name", ["Garmin", "Synergy Software", "", "Synopsys", "US Bank", "Mind Medicine"])
 def test_other_employers_are_not_blocked(name):
     assert not is_blocked_employer(name)
 

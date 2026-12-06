@@ -109,6 +109,7 @@ def main() -> int:
     parser.add_argument("--health", type=Path, default=DEFAULT_HEALTH)
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
+    logging.getLogger("job_alerts.adapters.adzuna").setLevel(logging.INFO)  # per-query counts
 
     token, chat_id = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     if not token or not chat_id:

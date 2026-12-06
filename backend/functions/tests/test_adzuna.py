@@ -124,3 +124,32 @@ def test_location_is_built_from_the_area_so_the_us_check_passes():
     adapter = _adapter(FakeSession({QUERIES[0]: [row]}))
     [summary] = adapter.list_jobs()
     assert adapter.get_job(summary).locations == ("Austin, Travis County, Texas, US",)
+
+
+def test_what_exclude_is_sent_when_configured():
+    session = FakeSession()
+    adapter = AdzunaAdapter("adzuna", "us", QUERIES, max_days_old=1, what_exclude="clearance polygraph")
+    adapter._session = session
+    adapter.list_jobs()
+    assert all(call["params"]["what_exclude"] == "clearance polygraph" for call in session.calls)
+
+
+def test_what_exclude_is_left_out_when_not_configured():
+    session = FakeSession()
+    _adapter(session).list_jobs()
+    assert all("what_exclude" not in call["params"] for call in session.calls)
+
+
+def test_registry_reads_what_exclude_from_config():
+    company = Company(id="adzuna", name="Adzuna search", ats="adzuna",
+                      ats_config={"board": "us", "queries": list(QUERIES), "whatExclude": "clearance"})
+    assert build_adapter(company)._what_exclude == "clearance"
+
+
+def test_logs_rows_and_new_rows_per_query_without_the_key(caplog):
+    caplog.set_level("INFO", logger="job_alerts.adapters.adzuna")
+    rows = {QUERIES[0]: [_result(), _result(id="2")], QUERIES[1]: [_result(), _result(id="3")]}
+    _adapter(FakeSession(rows)).list_jobs()
+    assert "query 'new grad software engineer': 2 rows, 2 not in earlier queries" in caplog.text
+    assert "query 'firmware engineer': 2 rows, 1 not in earlier queries" in caplog.text
+    assert "secret-key-123" not in caplog.text

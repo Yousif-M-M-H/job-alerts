@@ -41,8 +41,11 @@ once a day (after 13:00 UTC, with the "still running" message): one digest messa
   and associate SWE roles in the US and gives extra weight to C#/.NET, React, TypeScript and mobile work. Run log:
   sponsorship drops show as `CLEARANCE/SPONSORSHIP`, graduation drops as `GRAD DATE REJECTED`; the reason and the
   quotes are never logged.
-- **Blocked employers (since 2026-12-06, `BLOCKED_EMPLOYERS` in `filters.py`).** Staffing and training firms that
-  post "new grad" roles to recruit trainees (SynergisticIT so far) are skipped for free, before scoring. Match is
+- **Blocked employers (since 2026-12-06, `BLOCKED_EMPLOYERS` in `filters.py`).** Training firms that post "new
+  grad" roles to recruit trainees (SynergisticIT, Revature) and staffing firms posting contract roles for unnamed
+  clients (Actalent, Manpower, Mindlance, US Tech Solutions, Computer Merchant: 10 of the 81 Adzuna jobs past the
+  title filter on 2026-12-06) are skipped for free, before scoring. Names match as a prefix ("Manpower
+  Engineering"). Match is
   on the cleaned employer name with spaces dropped (`normalize_employer`, as for the H-1B tag), so "Synergistic
   IT, LLC" matches. Run log: `EMPLOYER BLOCKED <id> <title>`. Add a firm by adding its name to the tuple.
 
@@ -166,7 +169,12 @@ Caterpillar's were outside the US. Simplify's community list of new-grad roles (
 **Adzuna job search (added 2026-12-06, `adzuna_us`, `adapters/adzuna.py`).** A job search engine covering
 companies whose job systems we don't read (iCIMS, Taleo, Oracle, own sites). Five searches ("new grad software
 engineer", "entry level software engineer", "junior software engineer", "embedded software engineer", "firmware
-engineer"), newest 50 each from the last 3 days, every **12 h** (`checkEveryMinutes: 720`): 10 requests a day. Same title filter as the
+engineer"), newest 50 each from the last **day** (`maxDaysOld: 1`, was 3 until 2026-12-07: with checks every 12 h,
+a 3-day window fetched each job up to 6 times and filled the 50 slots with jobs already seen), every **12 h**
+(`checkEveryMinutes: 720`): 10 requests a day. `whatExclude: "clearance polygraph"` is sent as Adzuna's
+`what_exclude`, so postings naming them anywhere don't take result slots (a "no clearance required" job is lost
+too; acceptable). Each search logs `query '<text>': N rows, M not in earlier queries`: after a week, drop
+searches whose M stays near 0 to save calls. Same title filter as the
 lists; the title carries the real company. Adzuna's terms allow personal job search; the free tier's request
 limits are only shown in the account (developer.adzuna.com), so check them before adding searches or running it
 more often. Adzuna returns only a **snippet** of the description, so the clearance/sponsorship check and the
@@ -267,8 +275,13 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
 
 - **2026-12-06: fewer, better alerts (phase 1).** Daily digest instead of an alert per job (instant alerts only
   from 75), scorer sponsorship (`no`/`opt_only`/`yes`/`unclear`) and graduation buckets with quotes, and a
-  staffing/training-firm blocklist (see "How it runs"). Next: phase 2 resolves Adzuna redirect links to the
-  company's own posting; phase 3 adds Adzuna `what_exclude` and fewer calls.
+  staffing/training-firm blocklist (see "How it runs").
+- **2026-12-07: phase 2 dropped, phase 3 done.** Phase 2 (reading the company's own posting behind Adzuna's links)
+  isn't possible: `www.adzuna.com/land/ad/<id>` answers automated requests with a CloudFront `403` "Request
+  blocked", and we don't bypass blocks. Guessing the employer's Greenhouse/Lever/Ashby board by name instead found
+  the posting for only 4 of the 81 Adzuna jobs past the title filter (most are on Workday/own sites, defense, or
+  staffing firms), so it wasn't built. Phase 3: Adzuna `what_exclude`, a 1-day window, per-search counts in the
+  log, and 6 more staffing/training firms blocked.
 
 ### First live results (2026-12-01, 46 runs that added jobs, 01:55-17:00 UTC; all runs green, no health warnings)
 | Source | New | Alerted | Below 60 | Clearance/sponsorship | Duplicate | Title/location rejected |

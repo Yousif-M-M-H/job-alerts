@@ -1,6 +1,8 @@
 """Adzuna job search API: US jobs from many companies, found by keyword searches.
 
-Config: {"board": "<country code, e.g. us>", "queries": ["new grad software engineer", ...], "maxDaysOld": 3}.
+Config: {"board": "<country code, e.g. us>", "queries": ["new grad software engineer", ...], "maxDaysOld": 1,
+"whatExclude": "clearance polygraph"}. whatExclude drops jobs with those words anywhere in the posting, so they
+don't take any of the 50 result slots per query.
 Credentials come from the ADZUNA_APP_ID and ADZUNA_APP_KEY environment variables (GitHub secrets).
 Each query is one request (newest 50 jobs), so requests per run = number of queries; keep the
 company's checkEveryMinutes high enough for the account's request limits (shown in the Adzuna account).
@@ -10,6 +12,7 @@ Like the new-grad lists, one "company" covers many employers, so the title carri
 
 The repo's logs are public: request errors are rebuilt here without the URL, which holds the app key.
 """
+import logging
 import os
 from dataclasses import replace
 from typing import Any
@@ -24,6 +27,7 @@ from .http import TIMEOUT_SECONDS, TOO_MANY_REQUESTS
 SEARCH_URL = "https://api.adzuna.com/v1/api/jobs/{country}/search/1"
 RESULTS_PER_PAGE = 50
 DEFAULT_MAX_DAYS_OLD = 3
+logger = logging.getLogger(__name__)
 SNIPPET_NOTE = "Source: a job search engine. This is only the start of the job description."
 
 
@@ -65,10 +69,12 @@ def _credentials() -> tuple[str, str]:
 
 
 class AdzunaAdapter(FeedAdapter):
-    def __init__(self, company_id: str, country: str, queries: tuple[str, ...], max_days_old: int) -> None:
+    def __init__(self, company_id: str, country: str, queries: tuple[str, ...], max_days_old: int,
+                 what_exclude: str = "") -> None:
         super().__init__(company_id, country)
         self._queries = queries
         self._max_days_old = max_days_old
+        self._what_exclude = what_exclude
 
     @classmethod
     def from_company(cls, company: Company) -> "AdzunaAdapter":
@@ -76,13 +82,15 @@ class AdzunaAdapter(FeedAdapter):
         queries = config.get("queries")
         if not config.get("board") or not isinstance(queries, list) or not all(isinstance(q, str) and q for q in queries):
             raise AdapterError(f"company '{company.id}': atsConfig needs board and a list of queries")
-        return cls(company.id, config["board"], tuple(queries), int(config.get("maxDaysOld", DEFAULT_MAX_DAYS_OLD)))
+        return cls(company.id, config["board"], tuple(queries), int(config.get("maxDaysOld", DEFAULT_MAX_DAYS_OLD)),
+                   str(config.get("whatExclude", "")))
 
     def _search(self, query: str, app_id: str, app_key: str) -> list[Any]:
         params = {
             "app_id": app_id, "app_key": app_key, "what": query, "sort_by": "date",
             "max_days_old": self._max_days_old, "results_per_page": RESULTS_PER_PAGE,
             "content-type": "application/json",
+            **({"what_exclude": self._what_exclude} if self._what_exclude else {}),
         }
         try:
             response = self._session.request("GET", SEARCH_URL.format(country=self._board), params=params,
@@ -106,9 +114,11 @@ class AdzunaAdapter(FeedAdapter):
         app_id, app_key = _credentials()
         jobs: dict[str, Job] = {}
         for query in self._queries:
-            for row in self._search(query, app_id, app_key):
-                if _is_usable(row) and str(row["id"]) not in jobs:
-                    jobs[str(row["id"])] = self._parse(row)
+            rows = [row for row in self._search(query, app_id, app_key) if _is_usable(row)]
+            fresh = {str(row["id"]): row for row in rows if str(row["id"]) not in jobs}
+            jobs = {**jobs, **{job_id: self._parse(row) for job_id, row in fresh.items()}}
+            # Shows which queries only repeat earlier ones, so they can be dropped to save calls.
+            logger.info("query '%s': %d rows, %d not in earlier queries", query, len(rows), len(fresh))
         return tuple(jobs.values())
 
     def _parse(self, row: dict[str, Any]) -> Job:

@@ -2588,7 +2588,8 @@
     "ats": "adzuna",
     "atsConfig": {
       "board": "us",
-      "maxDaysOld": 3,
+      "maxDaysOld": 1,
+      "whatExclude": "clearance polygraph",
       "queries": [
         "new grad software engineer",
         "entry level software engineer",

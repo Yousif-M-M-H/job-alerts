@@ -15,9 +15,14 @@ SENIOR_TITLE_TERMS = ("senior", "sr", "staff", "principal", "lead", "manager", "
 # Adzuna sends only a description snippet). Whole words, so "Secrets Management" still passes.
 CLEARANCE_TITLE_TERMS = ("clearance", "ts/sci", "top secret", "secret", "polygraph")
 
-# Staffing and training firms that post "new grad" roles to recruit trainees, not to hire (since 2026-12-06).
-# Matched on the cleaned name with spaces dropped, so "Synergistic IT, LLC" = "SynergisticIT".
-BLOCKED_EMPLOYERS = ("SynergisticIT",)
+# Staffing and training firms (since 2026-12-06): training firms post "new grad" roles to recruit trainees,
+# staffing firms post contract roles for unnamed clients. The staffing ones had 10 of the 81 Adzuna jobs that
+# passed the title filter on 2026-12-06. Matched on the cleaned name with spaces dropped, as a prefix, so
+# "Synergistic IT, LLC" = "SynergisticIT" and "Manpower Engineering" = "Manpower".
+BLOCKED_EMPLOYERS = (
+    "SynergisticIT", "Revature",  # training
+    "Actalent", "Manpower", "Mindlance", "US Tech Solutions", "Computer Merchant",  # staffing
+)
 
 
 def _compact_name(name: str) -> str:
