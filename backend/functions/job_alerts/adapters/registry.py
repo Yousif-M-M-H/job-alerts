@@ -3,6 +3,7 @@ from collections.abc import Callable
 
 from ..models import Company
 from .base import Adapter, AdapterError
+from .adzuna import AdzunaAdapter
 from .ashby import AshbyAdapter
 from .eightfold import EightfoldAdapter
 from .greenhouse import GreenhouseAdapter
@@ -27,6 +28,7 @@ _FACTORIES: dict[str, Callable[[Company], Adapter]] = {
     "lever": LeverAdapter.from_company,
     "ashby": AshbyAdapter.from_company,
     "newgrad_list": NewGradListAdapter.from_company,
+    "adzuna": AdzunaAdapter.from_company,
 }
 
 

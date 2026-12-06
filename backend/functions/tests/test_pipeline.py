@@ -2,6 +2,8 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+from dataclasses import replace
+
 import anthropic
 import pytest
 import requests
@@ -316,3 +318,36 @@ def test_scorer_requests_high_effort():
 
     ClaudeScorer("cv", fake_client(capture))(JOB)
     assert captured["output_config"] == {"effort": "high"}
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "General Dynamics Mission Systems, Inc: Software Engineer - Entry Level - Top Secret Clearance Required",
+        "TalentOps: Entry-Level Software Engineer – TS/SCI with Polygraph",
+        "Software Engineer (Secret)",
+        "Embedded Software Engineer - Active Clearance",
+    ],
+)
+def test_clearance_titles_rejected_even_when_title_always_matches(title):
+    rules = TitleLocationFilter(title_include=("engineer",), title_always=("software", "embedded"))
+    assert not passes_title(title, rules)
+
+
+def test_secrets_management_title_is_not_a_clearance():
+    rules = TitleLocationFilter(title_always=("software",))
+    assert passes_title("Software Engineer, Secrets Management", rules)
+
+
+def test_source_with_alerts_on_first_run_skips_the_baseline(store):
+    alerts = []
+    company = replace(COMPANY, alerts_on_first_run=True)
+    scorer = lambda job: JobScore(80, "fits")
+    poll_company(company, FakeAdapter([summary("1")]), store, lambda c, job, score: alerts.append(job.id), scorer)
+    assert alerts == ["1"]
+
+
+def test_alerts_on_first_run_is_read_from_config():
+    raw = {"id": "a", "name": "A", "ats": "adzuna", "atsConfig": {"board": "us"}, "alertsOnFirstRun": True}
+    assert parse_company(raw).alerts_on_first_run
+    assert not parse_company({**raw, "alertsOnFirstRun": False}).alerts_on_first_run

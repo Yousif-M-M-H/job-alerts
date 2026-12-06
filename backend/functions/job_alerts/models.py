@@ -24,6 +24,7 @@ class Company:
     is_paused: bool = False
     min_score: int = DEFAULT_MIN_SCORE
     check_every_minutes: int = 0  # 0 = every run
+    alerts_on_first_run: bool = False  # skip the baseline: score and alert jobs already listed
 
 
 @dataclass(frozen=True)

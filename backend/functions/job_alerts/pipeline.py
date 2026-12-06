@@ -46,7 +46,7 @@ def poll_company(company: Company, adapter: Adapter, store: Store, score_job: Sc
     partway through can't send them all again.
     """
     summaries = adapter.list_jobs()
-    if not store.is_baselined(company.id):
+    if not store.is_baselined(company.id) and not company.alerts_on_first_run:
         return _run_baseline(company, summaries, store)
 
     new_jobs = _unique_new(summaries, store.seen_ids(company.id))

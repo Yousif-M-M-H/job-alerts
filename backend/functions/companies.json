@@ -2581,5 +2581,49 @@
     "minScore": 50,
     "paused": false,
     "checkEveryMinutes": 30
+  },
+  {
+    "id": "adzuna_us",
+    "name": "Adzuna job search (US)",
+    "ats": "adzuna",
+    "atsConfig": {
+      "board": "us",
+      "maxDaysOld": 3,
+      "queries": [
+        "new grad software engineer",
+        "entry level software engineer",
+        "junior software engineer",
+        "embedded software engineer",
+        "firmware engineer"
+      ]
+    },
+    "filter": {
+      "titleAlways": [
+        "software",
+        "developer",
+        "firmware",
+        "embedded",
+        "programmer"
+      ],
+      "titleInclude": [
+        "engineer"
+      ],
+      "titleExclude": [
+        "mechanical",
+        "electrical",
+        "hardware",
+        "sales",
+        "civil",
+        "manufacturing",
+        "quality",
+        "manager",
+        "director"
+      ],
+      "locations": []
+    },
+    "minScore": 50,
+    "paused": false,
+    "checkEveryMinutes": 720,
+    "alertsOnFirstRun": true
   }
 ]

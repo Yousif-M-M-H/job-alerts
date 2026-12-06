@@ -38,7 +38,7 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
   daily "🟢 still running" message after 13:00 UTC. (Before 2026-11-19 a single success cleared a warning, so boards
   that got through now and then sent ~300 messages a day; replaying Nov 16-19 with the new rules gives 5-10.)
 
-## Companies watched (71 companies + 2 new-grad lists, 74 boards, `backend/functions/companies.json`)
+## Companies watched (71 companies + 2 new-grad lists + Adzuna search, 75 boards, `backend/functions/companies.json`)
 
 | id | Company | ATS adapter | Notes |
 |---|---|---|---|
@@ -126,6 +126,22 @@ Caterpillar's were outside the US. Simplify's community list of new-grad roles (
 - Also checked and not added: `speedyapply/2027-SWE-College-Jobs` (9.7k stars; Markdown tables only, no JSON, so
   parsing would break on layout changes: add it only if the two lists are not enough) and `jobright-ai` (2026 list
   only, no JSON).
+
+**Adzuna job search (added 2026-12-06, `adzuna_us`, `adapters/adzuna.py`).** A job search engine covering
+companies whose job systems we don't read (iCIMS, Taleo, Oracle, own sites). Five searches ("new grad software
+engineer", "entry level software engineer", "junior software engineer", "embedded software engineer", "firmware
+engineer"), newest 50 each from the last 3 days, every **12 h** (`checkEveryMinutes: 720`): 10 requests a day. Same title filter as the
+lists; the title carries the real company. Adzuna's terms allow personal job search; the free tier's request
+limits are only shown in the account (developer.adzuna.com), so check them before adding searches or running it
+more often. Adzuna returns only a **snippet** of the description, so the clearance/sponsorship check and the
+scorer see less than for list jobs with a fetched posting. Secrets: `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` (set with
+`gh secret set`); without them the board fails and gets the usual "Not working" warning. Request errors are logged
+without the URL, since it holds the key. **No baseline** (`alertsOnFirstRun: true`): its first run scores the
+jobs already listed and alerts the good ones. **Started on the 25-call test key (2026-12-06), about 2 days of
+checks:** buy API Access (500 calls/day, 5,000/month) or set `"paused": true` before the calls run out, or the
+board fails and warns. With API Access, `checkEveryMinutes: 120` is ~60 calls a day.
+Titles naming a clearance (clearance, TS/SCI, Top Secret, Secret, Polygraph) are skipped for every source
+(`CLEARANCE_TITLE_TERMS` in `filters.py`), since Adzuna snippets often miss the requirement.
 
 **H-1B tag on alerts (added 2026-11-30).** Every alert has a line like "H-1B: 409 new approvals (FY2021-23)":
 initial (new-employment) H-1B approvals for the employer in USCIS H-1B Employer Data Hub files FY2021-2023
@@ -282,8 +298,9 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
 8. **H-1B as a filter, not just a tag:** optionally skip, or score lower, jobs whose employer has no H-1B record,
    once the tag has been checked on real alerts (name matching is approximate).
 9. **Weekly near-miss list** (scores 45-59) to tune `minScore`.
-10. **speedyapply/2027-SWE-College-Jobs** (Markdown tables) if the lists and boards are not enough. Untested idea:
-    Adzuna's job search API (free tier, US jobs with descriptions). Never LinkedIn/Indeed scraping.
+10. **speedyapply/2027-SWE-College-Jobs** (Markdown tables) if the lists, boards and Adzuna are not enough. Adzuna
+    is in (2026-12-06): after a week, check how many of its jobs alert vs. `BELOW THRESHOLD`, and tune its searches.
+    Never LinkedIn/Indeed scraping.
 11. **👍 / 👎 buttons** on Telegram alerts, read with `getUpdates` each run; feed 👎 reasons into scoring. Also
     `/status` and `/pause <company>` commands.
 12. **Reminders before it stops:** Telegram reminder 2 weeks before the GitHub token expires (2027-02-09), and turn

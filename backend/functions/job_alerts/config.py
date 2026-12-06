@@ -54,6 +54,7 @@ def parse_company(raw: dict[str, Any]) -> Company:
             locations=_string_tuple(rules, "locations", company_id),
         ),
         is_paused=bool(raw.get("paused", False)),
+        alerts_on_first_run=raw.get("alertsOnFirstRun", False) is True,
     )
 
 

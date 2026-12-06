@@ -10,6 +10,9 @@ from .models import TitleLocationFilter
 # Directors and internships too (since 2026-12-01): company boards list them, and only full-time
 # entry-level roles are wanted (internships for summer 2027 start after the May 2027 graduation).
 SENIOR_TITLE_TERMS = ("senior", "sr", "staff", "principal", "lead", "manager", "director", "intern", "internship")
+# Clearances need US citizenship, so a title naming one is out before any Claude call (since 2026-12-06:
+# Adzuna sends only a description snippet). Whole words, so "Secrets Management" still passes.
+CLEARANCE_TITLE_TERMS = ("clearance", "ts/sci", "top secret", "secret", "polygraph")
 
 
 # Clear statements that a job needs an active clearance or won't sponsor. Free, and works
@@ -102,7 +105,7 @@ def _has_term(text: str, terms: Iterable[str]) -> bool:
 
 def passes_title(title: str, rules: TitleLocationFilter) -> bool:
     """Senior titles are always out. Then titleAlways beats titleExclude, which beats titleInclude."""
-    if _has_term(title, SENIOR_TITLE_TERMS):
+    if _has_term(title, SENIOR_TITLE_TERMS) or _has_term(title, CLEARANCE_TITLE_TERMS):
         return False
     if _has_term(title, rules.title_always):
         return True
