@@ -1,20 +1,46 @@
 """Local state file for the CLI. Writes are atomic, so a crash can't corrupt it."""
 import json
 import os
+from dataclasses import replace
 from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from ..digest import DIGEST_KEEP
 from ..duplicates import DUPLICATE_WINDOW
+from ..models import DigestEntry
+from .sealing import Sealer
 
 EMPTY_COMPANY: dict[str, Any] = {"baselined": False, "seen": []}
 ALERTED_KEY = "_alerted"  # {alert_key: ISO time sent}; company IDs never start with "_"
+DIGEST_KEY = "_digest"  # [entry]; reason and quote sealed (sealing.py), since the file is public
+
+
+def _entry_to_json(entry: DigestEntry, sealer: Sealer) -> dict[str, Any]:
+    return {
+        "id": entry.id, "employer": entry.employer, "title": entry.title, "url": entry.url, "score": entry.score,
+        "reason": sealer.seal(entry.reason), "sponsorship": entry.sponsorship,
+        "sponsorshipQuote": sealer.seal(entry.sponsorship_quote), "addedAt": entry.added_at.isoformat(),
+        "sentAt": entry.sent_at.isoformat() if entry.sent_at else None,
+    }
+
+
+def _entry_from_json(raw: dict[str, Any], sealer: Sealer) -> DigestEntry:
+    return DigestEntry(
+        id=raw["id"], employer=raw["employer"], title=raw["title"], url=raw["url"], score=int(raw["score"]),
+        reason=sealer.open(raw.get("reason", "")), sponsorship=raw["sponsorship"],
+        sponsorship_quote=sealer.open(raw.get("sponsorshipQuote", "")),
+        added_at=datetime.fromisoformat(raw["addedAt"]),
+        sent_at=datetime.fromisoformat(raw["sentAt"]) if raw.get("sentAt") else None,
+    )
 
 
 class JsonStore:
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, secret: str = "") -> None:
+        """`secret` seals digest text; without it the reason and quote are not stored."""
         self._path = path
+        self._sealer = Sealer(secret)
 
     def _load(self) -> dict[str, Any]:
         if not self._path.exists():
@@ -58,3 +84,20 @@ class JsonStore:
         """Keys older than the window are dropped here, so the file stays small."""
         kept = {k: t.isoformat() for k, t in self.alerted_keys().items() if at - t <= DUPLICATE_WINDOW}
         self._save_entry(ALERTED_KEY, {**kept, key: at.isoformat()})
+
+    def digest_entries(self) -> tuple[DigestEntry, ...]:
+        return tuple(_entry_from_json(raw, self._sealer) for raw in self._load().get(DIGEST_KEY, []))
+
+    def _save_digest(self, entries: tuple[DigestEntry, ...], now: datetime) -> None:
+        """Entries older than DIGEST_KEEP are dropped here, so the file stays small."""
+        kept = tuple(entry for entry in entries if now - entry.added_at <= DIGEST_KEEP)
+        self._save_entry(DIGEST_KEY, [_entry_to_json(entry, self._sealer) for entry in kept])
+
+    def queue_for_digest(self, entry: DigestEntry) -> None:
+        others = tuple(old for old in self.digest_entries() if old.id != entry.id)
+        self._save_digest((*others, entry), entry.added_at)
+
+    def mark_digest_sent(self, entry_ids: Iterable[str], at: datetime) -> None:
+        ids = frozenset(entry_ids)
+        updated = tuple(replace(entry, sent_at=at) if entry.id in ids else entry for entry in self.digest_entries())
+        self._save_digest(updated, at)

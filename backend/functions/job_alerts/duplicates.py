@@ -17,7 +17,7 @@ _PARENTHESES = re.compile(r"\([^)]*\)")
 _NON_WORD = re.compile(r"[^a-z0-9]+")
 
 
-def _plain_title(job: Job) -> str:
+def plain_title(job: Job) -> str:
     """List titles carry the employer ("Garmin: Software Engineer 1"); board titles don't."""
     prefix = f"{job.employer}: "
     return job.title[len(prefix):] if job.employer and job.title.startswith(prefix) else job.title
@@ -25,5 +25,5 @@ def _plain_title(job: Job) -> str:
 
 def alert_key(company: Company, job: Job) -> str:
     employer = normalize_employer(_PARENTHESES.sub(" ", job.employer or company.name))
-    title = " ".join(_NON_WORD.sub(" ", _plain_title(job).lower()).split())
+    title = " ".join(_NON_WORD.sub(" ", plain_title(job).lower()).split())
     return f"{employer.lower()}|{title}"

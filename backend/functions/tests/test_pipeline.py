@@ -15,7 +15,7 @@ from job_alerts.matching.rerank import ClaudeScorer
 from job_alerts.models import Company, Job, JobScore, JobSummary, TitleLocationFilter
 from job_alerts.notify.base import NotifyError
 from job_alerts.notify.telegram import TelegramNotifier, format_alert
-from job_alerts.pipeline import poll_company as run_poll
+from job_alerts.pipeline import INSTANT_ALERT_SCORE, poll_company as run_poll
 from job_alerts.store.json_store import JsonStore
 
 
@@ -139,7 +139,7 @@ def test_one_failed_alert_does_not_block_others(store):
 def test_alert_has_title_company_location_and_link():
     job = Job("1", "sel", "Firmware Engineer", ("Idaho - Boise", "Utah"), "https://x.test/1", "text")
     assert format_alert(COMPANY, job, JobScore(88, "Strong C++.")) == (
-        "Firmware Engineer · 88%\nSEL · Idaho - Boise; Utah\nStrong C++.\nhttps://x.test/1"
+        "Firmware Engineer · 88%\nSEL · Idaho - Boise; Utah\nStrong C++.\nSponsorship not mentioned\nhttps://x.test/1"
     )
     assert format_alert(COMPANY, job, None) == (
         "Firmware Engineer · not scored\nSEL · Idaho - Boise; Utah\nhttps://x.test/1"
@@ -162,7 +162,8 @@ def test_below_threshold_stays_silent_and_is_never_rescored(store):
     assert result.rejected_score == (("1", COMPANY.min_score - 1),)
 
 
-def test_score_at_threshold_alerts_with_score(store):
+def test_score_at_instant_threshold_alerts_with_score(store):
+    # Lower passing scores wait for the daily digest (tests/test_digest.py).
     sent = []
     poll_company(COMPANY, FakeAdapter([]), store)
     poll_company(
@@ -170,9 +171,9 @@ def test_score_at_threshold_alerts_with_score(store):
         FakeAdapter([summary("1")]),
         store,
         lambda company, job, score: sent.append(score),
-        lambda job: JobScore(COMPANY.min_score, "fits"),
+        lambda job: JobScore(INSTANT_ALERT_SCORE, "fits"),
     )
-    assert sent == [JobScore(COMPANY.min_score, "fits")]
+    assert sent == [JobScore(INSTANT_ALERT_SCORE, "fits")]
 
 
 def test_failed_scoring_still_alerts(store):
@@ -187,10 +188,11 @@ def fake_client(parse):
 
 
 JOB = Job("1", "sel", "Dev", ("Boise",), "https://x.test", "text")
+BUCKETS = dict(sponsorship="unclear", sponsorship_quote="", grad_eligible="unclear", grad_quote="")
 
 
 def test_scorer_returns_parsed_score():
-    response = SimpleNamespace(parsed_output=SimpleNamespace(score=88, reason=" Fits. ", dealbreaker=False), stop_reason="end_turn")
+    response = SimpleNamespace(parsed_output=SimpleNamespace(score=88, reason=" Fits. ", dealbreaker=False, **BUCKETS), stop_reason="end_turn")
     assert ClaudeScorer("cv", fake_client(lambda **kwargs: response))(JOB) == JobScore(88, "Fits.")
 
 
@@ -301,7 +303,7 @@ def test_scorer_prompt_targets_new_grad_roles():
 
     def capture(**kwargs):
         captured.update(kwargs)
-        return SimpleNamespace(parsed_output=SimpleNamespace(score=80, reason="ok", dealbreaker=False), stop_reason="end_turn")
+        return SimpleNamespace(parsed_output=SimpleNamespace(score=80, reason="ok", dealbreaker=False, **BUCKETS), stop_reason="end_turn")
 
     ClaudeScorer("cv", fake_client(capture))(JOB)
     system = captured["system"]
@@ -314,7 +316,7 @@ def test_scorer_requests_high_effort():
 
     def capture(**kwargs):
         captured.update(kwargs)
-        return SimpleNamespace(parsed_output=SimpleNamespace(score=80, reason="ok", dealbreaker=False), stop_reason="end_turn")
+        return SimpleNamespace(parsed_output=SimpleNamespace(score=80, reason="ok", dealbreaker=False, **BUCKETS), stop_reason="end_turn")
 
     ClaudeScorer("cv", fake_client(capture))(JOB)
     assert captured["output_config"] == {"effort": "high"}

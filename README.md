@@ -1,15 +1,50 @@
 # Job Alerts
 
-A personal bot that watches company career pages and community new-grad job lists, and sends a Telegram message
-when a **new** job is posted that matches my CV. Each alert says how many new H-1B approvals the employer had. Alerts only: applying happens on the company's site. Design notes and decisions: [docs/PLAN.md](docs/PLAN.md).
+A personal bot that watches company career pages and community new-grad job lists, and sends a **daily Telegram
+digest** of the new jobs that match my CV (strong matches alert at once). Each job shows the posting's sponsorship
+wording and how many new H-1B approvals the employer had. Alerts only: applying happens on the company's site. Design notes and decisions: [docs/PLAN.md](docs/PLAN.md).
 
 ## How it runs
 
 ```
 cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> python -m job_alerts.cli
-  per company: list jobs -> skip seen IDs -> title filter -> details -> USA only -> clearance/sponsorship skip
-  -> Claude Haiku 5.5 (effort high) scores against the CV (0-100) -> score >= 50 -> Telegram alert -> save seen IDs (state.json)
+  per company: list jobs -> skip seen IDs -> title filter -> details -> USA only -> blocked employer skip
+  -> clearance/sponsorship wording skip -> duplicate skip
+  -> Claude Haiku 5.5 (effort high): score 0-100 + sponsorship and graduation buckets with quotes
+  -> drop if sponsorship no/opt_only, graduation too early, or dealbreaker
+  -> score >= 75: Telegram alert now | score >= minScore (50): saved for the daily digest
+  -> save seen IDs (state.json)
+once a day (after 13:00 UTC, with the "still running" message): one digest message, then health messages
 ```
+
+- **Daily digest (since 2026-12-06).** Alerting every job from 50 up was noisy (Adzuna's first run sent 18
+  alerts, 9 of them 50-58). Now a passing job scoring below **75** (`INSTANT_ALERT_SCORE` in `pipeline.py`) is
+  saved in `state.json` under `"_digest"` instead of being sent; jobs at 75+ still alert at once. Once a day the
+  bot sends one message (`digest.py`): **Top matches** (up to 5: sponsorship `yes` first, then by score) and
+  **Needs verification** (up to 5 more with sponsorship `unclear`). Each job: score, "Company: Title", the
+  scorer's one-line reason, the posting's sponsorship sentence (or "Sponsorship not mentioned"), the H-1B tag and
+  the link. A job appears in one digest only (`sentAt`); entries older than **7 days** are dropped, so jobs not
+  shown within a week are gone. Instant alerts show the sponsorship sentence too. The digest goes out with the
+  daily "still running" message (`is_daily_due` in `health.py`); if sending fails, both retry next run. The run
+  log shows `DIGEST <id>  score 62  <title>` for saved jobs and `Daily digest: N jobs sent`.
+- **Digest text is encrypted in `state.json`** (the file is public, and the reason is written from the CV): the
+  reason and the sponsorship quote are sealed with Fernet (`store/sealing.py`, `cryptography` package), with a key
+  derived from `TELEGRAM_BOT_TOKEN`. Score, title, employer and link are stored plainly (they are public). If the
+  bot token is replaced, saved entries lose their reason line (they still go out); without a token nothing is
+  stored for those two fields.
+- **Sponsorship and graduation buckets (since 2026-12-06, `matching/rerank.py`).** Besides the score and reason,
+  the scorer returns `sponsorship` (`no` / `opt_only` / `yes` / `unclear`) and `grad_eligible` (`yes` / `no` /
+  `unclear`), each with the posting's exact sentence (`""` if not mentioned). A job is dropped before alerting
+  when sponsorship is `no` or `opt_only` (OPT only, no later H-1B), when `grad_eligible` is `no` (degree needed
+  before Spring 2027 or a start date before about June 2027), or when `dealbreaker` is true (citizenship or
+  clearance). `unclear` is kept and lands in "Needs verification". The prompt favours full-time new-grad, junior
+  and associate SWE roles in the US and gives extra weight to C#/.NET, React, TypeScript and mobile work. Run log:
+  sponsorship drops show as `CLEARANCE/SPONSORSHIP`, graduation drops as `GRAD DATE REJECTED`; the reason and the
+  quotes are never logged.
+- **Blocked employers (since 2026-12-06, `BLOCKED_EMPLOYERS` in `filters.py`).** Staffing and training firms that
+  post "new grad" roles to recruit trainees (SynergisticIT so far) are skipped for free, before scoring. Match is
+  on the cleaned employer name with spaces dropped (`normalize_employer`, as for the H-1B tag), so "Synergistic
+  IT, LLC" matches. Run log: `EMPLOYER BLOCKED <id> <title>`. Add a firm by adding its name to the tuple.
 
 - **Workday requests go through curl (since 2026-11-19):** from GitHub's servers, Workday throttles Python HTTP
   clients but not curl. Test on 3 `ubuntu-latest` servers, 10 interleaved requests per client: curl (HTTP/1.1 and
@@ -24,7 +59,7 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
   token from the **Yousif-M-M-H** account (only `job-alerts`, Actions: read and write). The token **expires 2027-02-09**.
   To renew it, make a new token and set the `Authorization: Bearer <token>` header on cron-job.org. GitHub's own
   `schedule` stays on as a slow backup (it runs only every few hours).
-- **State:** `backend/functions/state.json` (seen job IDs) and `health.json` (failure counts, last check times,
+- **State:** `backend/functions/state.json` (seen job IDs, recent alerts `_alerted`, digest entries `_digest`) and `health.json` (failure counts, last check times,
   daily message) are committed by the workflow after every run (`.github/scripts/save-state.sh` rebases and
   retries a rejected push). Runs check out the latest `main`.
 - **Secrets (GitHub repo settings):** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `ANTHROPIC_API_KEY`, `CV_TEXT`.
@@ -63,7 +98,7 @@ cron-job.org (every 5 min) -> GitHub Actions (.github/workflows/poll.yml) -> pyt
 | newgrad_simplify | New-grad list (hundreds of companies) | newgrad_list | `SimplifyJobs/New-Grad-Positions` `listings.json`; `checkEveryMinutes: 15`; see below |
 | newgrad_vanshb03 | New-grad list (hundreds of companies) | newgrad_list | `vanshb03/New-Grad-2027` `listings.json`, same format; `checkEveryMinutes: 15` |
 
-All companies: USA locations only, alert threshold `minScore: 50` (was 60 until 2026-12-02: a filter audit of 19
+All companies: USA locations only, digest threshold `minScore: 50` (instant alerts from 75) (was 60 until 2026-12-02: a filter audit of 19
 runs found the 93 title rejects and 10 location rejects all correct, while good fits scored 55 and were dropped,
 e.g. Emerson Firmware Engineer and Riverside Research Junior Software Engineer; jobs at 35 or below were real misfits).
 
@@ -95,8 +130,9 @@ person" status (ITAR), or needs **any** security clearance, including "ability t
 citizenship, so none of these work on H-1B. The wording comes from real postings (Northrop Grumman, RTX, CAE, Booz
 Allen...); a match is ignored when its sentence says "no"/"not" first ("No security clearance is required").
 Northrop's "CLEARANCE REQUIRED FOR START: No" header, RTX's "U.S. Citizen, U.S. Person, or Immigration Status
-Requirements:" heading and equal-opportunity lines ("citizenship status") don't trigger it. The scorer has the same
-rule. Skipped jobs show in the run log as `CLEARANCE/SPONSORSHIP <id> <title>`.
+Requirements:" heading and equal-opportunity lines ("citizenship status") don't trigger it. The scorer then
+catches other wording (its `sponsorship` and `dealbreaker` answers, see "How it runs"). Skipped jobs show in the run
+log as `CLEARANCE/SPONSORSHIP <id> <title>`.
 
 **New-grad lists (added 2026-11-30).** The company boards above post very few US entry-level software jobs: from
 Nov 20 to 29, SEL had 2 new jobs passing the title filter, Generac 3 and Trimble 4, and most of ABB's and
@@ -229,6 +265,11 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
   and go first next run); all Workday boards every **2 h** (`checkEveryMinutes: 120`). The 9 boards already warned
   stay warned until 3 successes in a row. Commit `4588b019`.
 
+- **2026-12-06: fewer, better alerts (phase 1).** Daily digest instead of an alert per job (instant alerts only
+  from 75), scorer sponsorship (`no`/`opt_only`/`yes`/`unclear`) and graduation buckets with quotes, and a
+  staffing/training-firm blocklist (see "How it runs"). Next: phase 2 resolves Adzuna redirect links to the
+  company's own posting; phase 3 adds Adzuna `what_exclude` and fewer calls.
+
 ### First live results (2026-12-01, 46 runs that added jobs, 01:55-17:00 UTC; all runs green, no health warnings)
 | Source | New | Alerted | Below 60 | Clearance/sponsorship | Duplicate | Title/location rejected |
 |---|---|---|---|---|---|---|
@@ -268,8 +309,11 @@ sponsorship, so new-grad fit, sponsorship and speed matter most.
    - A good job wrongly skipped: find the sentence that matched and make the pattern narrower (there's a test list
      of harmless wording to extend).
 2. **Alert volume and quality** over a few days:
-   - `minScore` went from 60 to 50 on all sources on 2026-12-02. If 50-59 alerts turn out weak, raise it back
-     (e.g. 55) for the sources that send them. The title filter was audited the same day and needs no change.
+   - `minScore` went from 60 to 50 on all sources on 2026-12-02; since 2026-12-06 jobs from 50 to 74 go to the
+     daily digest instead of alerting. Watch how many jobs a day reach the digest and how many get dropped as
+     `GRAD DATE REJECTED` or `CLEARANCE/SPONSORSHIP` by the scorer's buckets; if good jobs are dropped, read the
+     posting and tighten the bucket rules in the prompt (`matching/rerank.py`). The title filter was audited on
+     2026-12-02 and needs no change.
    - Known small issues: H-1B matching misses some names ("M&T Bank" likely files as Manufacturers and Traders Trust)
      and matches short names loosely ("Sierra"); a list title can hide seniority (AEP job ending in "-Senior").
 3. **Health after `4588b019`.** Expected: no new ⚠️ for Workday unless a board goes a full day without a success;
@@ -335,11 +379,12 @@ gh workflow run poll.yml -R Yousif-M-M-H/job-alerts
 
 Runs: https://github.com/Yousif-M-M-H/job-alerts/actions/workflows/poll.yml
 
-Each new job gets a log line with its ID and title (`result_lines` in `cli.py`): `ALERTED <id>  score 75  <title>`,
-`BELOW THRESHOLD`, `DUPLICATE`, `CLEARANCE/SPONSORSHIP`, `LOCATION REJECTED` and `TITLE REJECTED`. The scorer's reasons
+Each new job gets a log line with its ID and title (`result_lines` in `cli.py`): `ALERTED <id>  score 80  <title>`,
+`DIGEST <id>  score 62  <title>`, `BELOW THRESHOLD`, `DUPLICATE`, `CLEARANCE/SPONSORSHIP`, `GRAD DATE REJECTED`,
+`EMPLOYER BLOCKED`, `LOCATION REJECTED` and `TITLE REJECTED`. The scorer's reasons and quotes
 are never logged (the repo is public). Titles are cut to one line of at most 120 characters with control characters
 removed, so a list entry can't fake log lines or GitHub `::workflow commands::`. To judge quality over a few days:
-`gh run view <id> --log | grep -E "ALERTED|BELOW THRESHOLD"`.
+`gh run view <id> --log | grep -E "ALERTED|DIGEST|BELOW THRESHOLD"`.
 
 A run is red only when it sends a new Telegram "Not working" warning, so each real incident gives one red run. Single blips (timeouts, 5xx, a `429` rate
 limit) stay green but are still logged as `<company>: FAILED: ...` or `<company>: RATE LIMITED ...`.

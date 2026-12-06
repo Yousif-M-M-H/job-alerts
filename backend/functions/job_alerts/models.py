@@ -1,5 +1,7 @@
 """Core data types. All frozen: pipeline steps return new values."""
 from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Literal
 
 DEFAULT_MIN_SCORE = 70
 
@@ -51,11 +53,44 @@ class Job:
     employer: str = ""  # Real company, when one source covers many (new-grad lists).
 
 
+# "opt_only": OPT/CPT accepted but no later H-1B, which rules the job out like "no".
+Sponsorship = Literal["no", "opt_only", "yes", "unclear"]
+GradEligibility = Literal["yes", "no", "unclear"]
+RULED_OUT_SPONSORSHIP = frozenset({"no", "opt_only"})
+
+
 @dataclass(frozen=True)
 class JobScore:
+    """The quotes are the posting's own sentence, or "" when it says nothing about it."""
+
     score: int
     reason: str
     is_dealbreaker: bool = False
+    sponsorship: Sponsorship = "unclear"
+    sponsorship_quote: str = ""
+    grad_eligible: GradEligibility = "unclear"
+    grad_quote: str = ""
+
+    @property
+    def is_ruled_out(self) -> bool:
+        """Dropped before alerting: needs citizenship/clearance, won't sponsor H-1B, or graduation/start too early."""
+        return self.is_dealbreaker or self.sponsorship in RULED_OUT_SPONSORSHIP or self.grad_eligible == "no"
+
+
+@dataclass(frozen=True)
+class DigestEntry:
+    """A passing job waiting for the daily digest. `id` is "<company id>:<job id>"."""
+
+    id: str
+    employer: str
+    title: str
+    url: str
+    score: int
+    reason: str
+    sponsorship: Sponsorship
+    sponsorship_quote: str
+    added_at: datetime
+    sent_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -68,7 +103,10 @@ class PollResult:
     rejected_location: tuple[str, ...] = ()
     rejected_dealbreaker: tuple[str, ...] = ()
     rejected_duplicate: tuple[str, ...] = ()  # same employer + title alerted from another source
+    rejected_employer: tuple[str, ...] = ()  # staffing/training firm on filters.BLOCKED_EMPLOYERS
+    rejected_grad: tuple[str, ...] = ()  # graduation or start date before about June 2027
     rejected_score: tuple[tuple[str, int], ...] = ()
+    digest_queued: tuple[tuple[str, int], ...] = ()  # (job ID, score) saved for the daily digest
     candidates: tuple[Job, ...] = ()
     alerted_scores: tuple[int | None, ...] = ()
     baseline_title_matches: tuple[JobSummary, ...] = ()

@@ -31,10 +31,10 @@ class ScoringStatus:
 def scoring_status(results: tuple[PollResult, ...]) -> ScoringStatus:
     """A None score on a sent alert means scoring failed. Any real score means it works."""
     scores = [score for result in results for score in result.alerted_scores]
-    has_rejected_score = any(result.rejected_score for result in results)
+    has_other_score = any(result.rejected_score or result.digest_queued for result in results)
     return ScoringStatus(
         has_failure=any(score is None for score in scores),
-        has_success=has_rejected_score or any(score is not None for score in scores),
+        has_success=has_other_score or any(score is not None for score in scores),
     )
 
 
@@ -115,10 +115,13 @@ def _update_scoring(was_warned: bool, status: ScoringStatus) -> tuple[bool, list
     return was_warned, []
 
 
+def is_daily_due(last_sent: str, now: datetime) -> bool:
+    """Once a day after DAILY_MESSAGE_HOUR_UTC (or at once if never sent). The digest goes out with it."""
+    return not last_sent or (last_sent != now.date().isoformat() and now.hour >= DAILY_MESSAGE_HOUR_UTC)
+
+
 def _daily_message(last_sent: str, now: datetime, board_count: int, warned: list[str]) -> list[str]:
-    today = now.date().isoformat()
-    is_due = not last_sent or (last_sent != today and now.hour >= DAILY_MESSAGE_HOUR_UTC)
-    if not is_due:
+    if not is_daily_due(last_sent, now):
         return []
     problems = f" Problems: {', '.join(warned)}." if warned else " No problems."
     return [f"🟢 Job alerts still running, watching {board_count} boards.{problems}"]

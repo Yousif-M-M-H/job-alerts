@@ -15,13 +15,15 @@ from pathlib import Path
 from .adapters.base import AdapterError, RateLimitedError
 from .adapters.registry import build_adapter
 from .config import ConfigError, parse_companies
+from .digest import send_daily_digest
 from .h1b import H1bLookup
-from .health import evaluate, is_due, load_health, save_health, scoring_status
+from .health import evaluate, is_daily_due, is_due, load_health, save_health, scoring_status
 from .matching.rerank import ClaudeScorer
 from .models import Company, PollResult
 from .notify.base import NotifyError
 from .notify.telegram import TelegramNotifier
 from .pipeline import Scorer, poll_company
+from .store.base import Store
 from .store.json_store import JsonStore
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -52,31 +54,36 @@ def result_lines(result: PollResult) -> tuple[str, ...]:
     title = dict(result.titles)
     named = lambda job_id: f"{job_id}  {_safe_title(title.get(job_id, ''))}".rstrip()
     summary = (
-        f"  new {result.new_count}, alerted {len(result.candidates)}, rejected by title "
+        f"  new {result.new_count}, alerted {len(result.candidates)}, digest {len(result.digest_queued)}, "
+        f"rejected by title "
         f"{len(result.rejected_title)}, by location {len(result.rejected_location)}, "
         f"by clearance/sponsorship {len(result.rejected_dealbreaker)}, "
-        f"duplicate {len(result.rejected_duplicate)}, "
-        f"by score {len(result.rejected_score)}, failed {len(result.failed_ids)}"
+        f"duplicate {len(result.rejected_duplicate)}, blocked employer {len(result.rejected_employer)}, "
+        f"by graduation date {len(result.rejected_grad)}, by score {len(result.rejected_score)}, "
+        f"failed {len(result.failed_ids)}"
     )
     alerted = tuple(
         f"  ALERTED {job.id}  score {'none' if score is None else score}  {_safe_title(job.title)}"
         for job, score in zip(result.candidates, result.alerted_scores)
     )
-    below = tuple(
-        f"  BELOW THRESHOLD {job_id}  score {score}  {_safe_title(title.get(job_id, ''))}".rstrip()
-        for job_id, score in result.rejected_score
+    scored = tuple(
+        f"  {label} {job_id}  score {score}  {_safe_title(title.get(job_id, ''))}".rstrip()
+        for label, pairs in (("DIGEST", result.digest_queued), ("BELOW THRESHOLD", result.rejected_score))
+        for job_id, score in pairs
     )
     rejected = tuple(
         f"  {label} {named(job_id)}"
         for label, ids in (
             ("DUPLICATE", result.rejected_duplicate),
             ("CLEARANCE/SPONSORSHIP", result.rejected_dealbreaker),
+            ("GRAD DATE REJECTED", result.rejected_grad),
+            ("EMPLOYER BLOCKED", result.rejected_employer),
             ("LOCATION REJECTED", result.rejected_location),
             ("TITLE REJECTED", result.rejected_title),
         )
         for job_id in ids
     )
-    return (summary, *alerted, *below, *rejected)
+    return (summary, *alerted, *scored, *rejected)
 
 
 def _print_result(result: PollResult) -> None:
@@ -107,7 +114,8 @@ def main() -> int:
     if not token or not chat_id:
         print("TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID must be set.", file=sys.stderr)
         return 2
-    notify = TelegramNotifier(token, chat_id, H1bLookup.from_file(H1B_SPONSORS))
+    sponsors = H1bLookup.from_file(H1B_SPONSORS)
+    notify = TelegramNotifier(token, chat_id, sponsors)
 
     try:
         companies = parse_companies(json.loads(args.config.read_text(encoding="utf-8")))
@@ -132,12 +140,15 @@ def main() -> int:
         for company in deferred:
             print(f"\n{company.id}: waiting, at most {MAX_BOARDS_PER_RUN[company.ats]} {company.ats} boards per run")
 
-    store = JsonStore(args.state)
+    # The bot token seals the digest's reasons in the public state file (store/sealing.py).
+    store = JsonStore(args.state, secret=token)
     score_job = _build_scorer()
     outcomes, results, rate_limited = poll_all(
         due, lambda company: poll_company(company, build_adapter(company), store, score_job, notify)
     )
-    new_warned = _report_health(args.health, health, outcomes, results, rate_limited, notify, board_count=len(selected))
+    new_warned = report_health(
+        args.health, health, outcomes, results, rate_limited, notify, len(selected), store, sponsors.describe
+    )
     return exit_code(health.get("warned", []), new_warned)
 
 
@@ -200,19 +211,24 @@ def exit_code(old_warned: list[str], new_warned: list[str]) -> int:
     return 1 if set(new_warned) - set(old_warned) else 0
 
 
-def _report_health(
+def report_health(
     path: Path, health: dict, outcomes: dict[str, bool], results: tuple[PollResult, ...],
     rate_limited: frozenset[str], notify: TelegramNotifier, board_count: int,
+    store: Store, describe_h1b: Callable[[str], str],
 ) -> list[str]:
-    """Saves new health only once its messages are sent, so a failed send retries next run.
+    """Sends the daily digest (when the daily message is due), then the health messages.
+    Saves new health only once its messages are sent, so a failed send retries next run.
     Returns the companies now warned about."""
     now = datetime.now(timezone.utc)
     new_health, messages = evaluate(health, outcomes, scoring_status(results), now, board_count, rate_limited)
     try:
+        if is_daily_due(health.get("lastDailyMessage", ""), now):
+            sent = send_daily_digest(store, notify.send_text, describe_h1b, now)
+            print(f"\nDaily digest: {len(sent)} jobs sent")
         for message in messages:
             notify.send_text(message)
     except NotifyError as error:
-        print(f"Health message not sent, will retry: {error}", file=sys.stderr)
+        print(f"Daily digest or health message not sent, will retry: {error}", file=sys.stderr)
         return new_health["warned"]
     save_health(path, new_health)
     return new_health["warned"]

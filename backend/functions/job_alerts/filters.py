@@ -2,6 +2,7 @@
 import re
 from collections.abc import Iterable
 
+from .h1b import normalize_employer
 from .models import TitleLocationFilter
 
 # Looking for new-grad roles: skip senior titles for every company before scoring (fewer useless
@@ -13,6 +14,22 @@ SENIOR_TITLE_TERMS = ("senior", "sr", "staff", "principal", "lead", "manager", "
 # Clearances need US citizenship, so a title naming one is out before any Claude call (since 2026-12-06:
 # Adzuna sends only a description snippet). Whole words, so "Secrets Management" still passes.
 CLEARANCE_TITLE_TERMS = ("clearance", "ts/sci", "top secret", "secret", "polygraph")
+
+# Staffing and training firms that post "new grad" roles to recruit trainees, not to hire (since 2026-12-06).
+# Matched on the cleaned name with spaces dropped, so "Synergistic IT, LLC" = "SynergisticIT".
+BLOCKED_EMPLOYERS = ("SynergisticIT",)
+
+
+def _compact_name(name: str) -> str:
+    return normalize_employer(name).replace(" ", "")
+
+
+_BLOCKED_NAMES = tuple(_compact_name(name) for name in BLOCKED_EMPLOYERS)
+
+
+def is_blocked_employer(name: str) -> bool:
+    compact = _compact_name(name)
+    return bool(compact) and any(compact.startswith(blocked) for blocked in _BLOCKED_NAMES)
 
 
 # Clear statements that a job needs an active clearance or won't sponsor. Free, and works

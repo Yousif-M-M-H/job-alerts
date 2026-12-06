@@ -3,6 +3,8 @@ from collections.abc import Iterable
 from datetime import datetime
 from typing import Protocol
 
+from ..models import DigestEntry
+
 
 class Store(Protocol):
     def is_baselined(self, company_id: str) -> bool:
@@ -23,4 +25,14 @@ class Store(Protocol):
         ...
 
     def record_alert(self, key: str, at: datetime) -> None:
+        ...
+
+    def queue_for_digest(self, entry: DigestEntry) -> None:
+        """Save a passing job for the daily digest. Replaces an entry with the same ID."""
+        ...
+
+    def digest_entries(self) -> tuple[DigestEntry, ...]:
+        ...
+
+    def mark_digest_sent(self, entry_ids: Iterable[str], at: datetime) -> None:
         ...

@@ -1,6 +1,7 @@
 """Send job alerts and health messages through the Telegram Bot API."""
 import requests
 
+from ..digest import sponsorship_line
 from ..h1b import H1bLookup
 from ..models import Company, Job, JobScore
 from .base import NotifyError
@@ -12,7 +13,8 @@ TIMEOUT_SECONDS = 20
 def format_alert(company: Company, job: Job, score: JobScore | None, h1b: str = "") -> str:
     heading = f"{job.title} · {score.score}%" if score else f"{job.title} · not scored"
     place = f"{company.name} · {'; '.join(job.locations)}"
-    lines = (heading, place, h1b, score.reason if score else "", job.url)
+    sponsorship = sponsorship_line(score.sponsorship, score.sponsorship_quote) if score else ""
+    lines = (heading, place, h1b, score.reason if score else "", sponsorship, job.url)
     return "\n".join(line for line in lines if line)
 
 

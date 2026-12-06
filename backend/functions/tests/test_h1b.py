@@ -62,6 +62,7 @@ def test_alert_shows_the_h1b_line_after_the_place():
         "New-grad list · Chandler, AZ",
         "H-1B: 40 new approvals (FY2021-23)",
         "Good fit.",
+        "Sponsorship not mentioned",
         "https://x.test/1",
     ]
 
