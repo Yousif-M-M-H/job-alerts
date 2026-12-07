@@ -277,6 +277,7 @@ def test_empty_location_filter_allows_all():
         "Principal Software Engineer",
         "Lead Software Developer",
         "Software Engineering Manager",
+        "Mgr Embedded Software Engineer 3",
         # Company boards (added 2026-12-01) also list these; only full-time entry-level roles are wanted.
         "Director of Software Engineering, CPBU",
         "2027 Summer Internship – Software Engineer",

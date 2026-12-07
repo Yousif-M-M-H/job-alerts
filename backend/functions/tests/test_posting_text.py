@@ -1,7 +1,9 @@
 """Full posting text for new-grad list jobs, fetched from the job system the list links to."""
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
-from job_alerts.adapters.base import AdapterError
+from job_alerts.adapters.base import AdapterError, RateLimitedError
 from job_alerts.adapters.newgrad_list import NO_DESCRIPTION_NOTE, NewGradListAdapter
 from job_alerts.adapters.posting_text import posting_text
 from job_alerts.filters import has_dealbreaker
@@ -149,6 +151,34 @@ def test_list_job_gets_the_full_posting_so_the_free_check_can_read_it(monkeypatc
 def test_list_job_keeps_the_list_description_when_no_posting_is_found(monkeypatch, fetched):
     adapter = _list_adapter(monkeypatch, WORKDAY, fetched)
     job = adapter.get_job(JobSummary("r1", "RTX: Software Engineer 1", "", "r1"))
+    assert NO_DESCRIPTION_NOTE in job.description_text
+
+
+def _dated_list_adapter(monkeypatch, days_old, error):
+    posted = datetime.now(timezone.utc) - timedelta(days=days_old)
+    row = {"id": "r1", "company_name": "CACI", "title": "Software Developer", "url": WORKDAY, "active": True,
+           "is_visible": True, "category": "Software", "locations": ["Houston, TX"], "date_posted": posted.timestamp()}
+    monkeypatch.setattr("job_alerts.adapters.newgrad_list.fetch_json_value", lambda *a, **k: [row])
+
+    def rate_limited(link, plain, workday, redirect):
+        raise error
+
+    monkeypatch.setattr("job_alerts.adapters.newgrad_list.posting_text", rate_limited)
+    adapter = NewGradListAdapter("newgrad_simplify", "SimplifyJobs/New-Grad-Positions")
+    adapter.list_jobs()
+    return adapter
+
+
+def test_rate_limited_fresh_posting_is_left_for_the_next_run(monkeypatch):
+    adapter = _dated_list_adapter(monkeypatch, 0, RateLimitedError("429"))
+    with pytest.raises(RateLimitedError):
+        adapter.get_job(JobSummary("r1", "CACI: Software Developer", "", "r1"))
+
+
+@pytest.mark.parametrize("days_old, error", [(3, RateLimitedError("429")), (0, AdapterError("HTTP 404"))])
+def test_old_or_broken_posting_falls_back_to_the_list_description(monkeypatch, days_old, error):
+    adapter = _dated_list_adapter(monkeypatch, days_old, error)
+    job = adapter.get_job(JobSummary("r1", "CACI: Software Developer", "", "r1"))
     assert NO_DESCRIPTION_NOTE in job.description_text
 
 

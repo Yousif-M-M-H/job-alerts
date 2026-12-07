@@ -11,11 +11,11 @@ Rows the list marks as not sponsoring or needing US citizenship are dropped here
 import logging
 import time
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from ..models import Job, JobSummary
-from .base import AdapterError
+from .base import AdapterError, RateLimitedError
 from .feed import FeedAdapter, require
 from .http import fetch_json_curl, fetch_json_value, redirect_location
 from .posting_text import posting_text
@@ -29,6 +29,9 @@ NO_DESCRIPTION_NOTE = (
     "Source: a community list of new-grad roles. There is no full job description; "
     "judge from the company, title, locations and degrees."
 )
+# A rate-limited posting this new waits for the next run, so it is not judged unread. Older ones go through
+# on the list description, so a link that stays blocked cannot hold a job back for good.
+RETRY_POSTED_WITHIN = timedelta(days=1)
 logger = logging.getLogger(__name__)
 
 
@@ -47,6 +50,12 @@ def _posted_on(row: dict[str, Any]) -> str:
     if not isinstance(timestamp, (int, float)):
         return ""
     return datetime.fromtimestamp(timestamp, tz=timezone.utc).date().isoformat()
+
+
+def _is_fresh(posted_on: str) -> bool:
+    if not posted_on:
+        return False
+    return datetime.now(timezone.utc).date() - date.fromisoformat(posted_on) <= RETRY_POSTED_WITHIN
 
 
 def _description(row: dict[str, Any]) -> str:
@@ -83,12 +92,15 @@ class NewGradListAdapter(FeedAdapter):
 
     def get_job(self, summary: JobSummary) -> Job:
         """Adds the real posting when its job system has an API, so the clearance/citizenship/
-        sponsorship checks and the scorer can read it. A failed fetch never blocks the job."""
+        sponsorship checks and the scorer can read it. A rate-limited fetch of a fresh posting raises, so it
+        is retried next run; any other failed fetch never blocks the job."""
         job = super().get_job(summary)
         try:
             text = posting_text(job.url, lambda url: fetch_json_value(self._session, "GET", url), self._fetch_workday,
                                 lambda url: redirect_location(self._session, url))
         except AdapterError as error:
+            if isinstance(error, RateLimitedError) and _is_fresh(job.posted_on):
+                raise
             logger.warning("%s: posting text for job %s not fetched: %s", self._company_id, job.id, error)
             return job
         if not text:

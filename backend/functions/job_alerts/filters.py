@@ -10,7 +10,7 @@ from .models import TitleLocationFilter
 # "Senior Software Engineer". Whole words, so "Leadership Program" still passes.
 # Directors and internships too (since 2026-12-01): company boards list them, and only full-time
 # entry-level roles are wanted (internships for summer 2027 start after the May 2027 graduation).
-SENIOR_TITLE_TERMS = ("senior", "sr", "staff", "principal", "lead", "manager", "director", "intern", "internship")
+SENIOR_TITLE_TERMS = ("senior", "sr", "staff", "principal", "lead", "manager", "mgr", "director", "intern", "internship")
 # Clearances need US citizenship, so a title naming one is out before any Claude call (since 2026-12-06:
 # Adzuna sends only a description snippet). Whole words, so "Secrets Management" still passes.
 CLEARANCE_TITLE_TERMS = ("clearance", "ts/sci", "top secret", "secret", "polygraph")
