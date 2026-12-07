@@ -142,6 +142,7 @@ The repo is public, so `_queue` holds no reasons, quotes or application history.
 Done when a live run adds a real candidate.
 
 ### Step 3: the list routine (`.claude/commands/apply-list.md`)
+**Built 2026-12-07.** First dry run found an empty queue; not yet used on a real batch.
 You type `/apply-list` in a new session. It:
 1. Reads `_queue` from the latest `main`.
 2. Drops jobs Simplify cannot submit or no longer lists.

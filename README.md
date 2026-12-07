@@ -32,6 +32,10 @@ once a day (after 13:00 UTC, with the "still running" message): one digest messa
   `state.json` for 7 days: posting ID, employer, title, score and sponsorship bucket, no reason or quote. The bot
   submits nothing. A separate routine checks them with Simplify and applies only after the user's OK
   (`docs/AUTO_APPLY_PLAN.md`, step 3).
+- **`/apply-list` (`.claude/commands/apply-list.md`).** Run it in Claude Code with the `simplify` MCP server
+  connected. It reads `_queue` from `origin/main`, drops closed, unsupported, already-applied (by posting ID and
+  by company + title) and ruled-out postings, checks H-1B counts for unclear sponsorship, shows a numbered list
+  and waits. It submits only the jobs you name, one at a time, with Autopilot tailoring off, and never retries.
 - **Digest text is encrypted in `state.json`** (the file is public, and the reason is written from the CV): the
   reason and the sponsorship quote are sealed with Fernet (`store/sealing.py`, `cryptography` package), with a key
   derived from `TELEGRAM_BOT_TOKEN`. Score, title, employer and link are stored plainly (they are public). If the
