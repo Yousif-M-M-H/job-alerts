@@ -94,6 +94,9 @@ _REQUIREMENT_PATTERNS = tuple(
         r"\bcitizenship\s+(?:is\s+)?(?:a\s+)?(?:required|pre-?requisite|mandatory)",
         rf"\bonly\s+{_US}\s+citizens\b",
         rf"\bmust\s+be\s+(?:a\s+)?{_US}\s+citizen",
+        # A line of a "you're who we want if you:" list (TE Connectivity, 2026-12-07). Line start only,
+        # so the form question "Are you a U.S. citizen?" and "who are U.S. citizens" don't match.
+        rf"(?m)^[^\w\n]*are\s+(?:a\s+)?{_US}\s+citizen",
         rf"\brequires?\s+(?:a\s+|an\s+)?{_US}\s+(?:citizen|person)\b",
         r"\b(?:obtain|maintain|eligible\s+for|eligibility\s+for)\s+(?:and\s+maintain\s+)?(?:an?\s+|the\s+)?"
         r"(?:[\w./()-]+\s+){0,5}?clearance\b",

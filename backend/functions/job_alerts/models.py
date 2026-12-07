@@ -94,6 +94,23 @@ class DigestEntry:
 
 
 @dataclass(frozen=True)
+class QueueEntry:
+    """A job that may be worth applying to with Simplify Autopilot. `id` is "<company id>:<job id>".
+
+    Stored in the public state.json, so it holds no reason or quote (those come from the CV).
+    Being queued submits nothing: the user approves each batch (docs/AUTO_APPLY_PLAN.md).
+    """
+
+    id: str
+    posting_id: str  # Simplify posting ID: newgrad_simplify job IDs are Simplify's own
+    employer: str
+    title: str
+    score: int
+    sponsorship: Sponsorship
+    added_at: datetime
+
+
+@dataclass(frozen=True)
 class PollResult:
     company_id: str
     total_listed: int = 0

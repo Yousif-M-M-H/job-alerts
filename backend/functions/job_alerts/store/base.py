@@ -3,7 +3,7 @@ from collections.abc import Iterable
 from datetime import datetime
 from typing import Protocol
 
-from ..models import DigestEntry
+from ..models import DigestEntry, QueueEntry
 
 
 class Store(Protocol):
@@ -35,4 +35,11 @@ class Store(Protocol):
         ...
 
     def mark_digest_sent(self, entry_ids: Iterable[str], at: datetime) -> None:
+        ...
+
+    def queue_for_apply(self, entry: QueueEntry) -> None:
+        """Save a job for the apply list. Replaces an entry with the same ID."""
+        ...
+
+    def apply_queue(self) -> tuple[QueueEntry, ...]:
         ...

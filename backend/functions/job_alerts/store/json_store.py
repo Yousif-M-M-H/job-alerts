@@ -9,12 +9,28 @@ from typing import Any
 
 from ..digest import DIGEST_KEEP
 from ..duplicates import DUPLICATE_WINDOW
-from ..models import DigestEntry
+from ..eligibility import APPLY_QUEUE_KEEP
+from ..models import DigestEntry, QueueEntry
 from .sealing import Sealer
 
 EMPTY_COMPANY: dict[str, Any] = {"baselined": False, "seen": []}
 ALERTED_KEY = "_alerted"  # {alert_key: ISO time sent}; company IDs never start with "_"
 DIGEST_KEY = "_digest"  # [entry]; reason and quote sealed (sealing.py), since the file is public
+QUEUE_KEY = "_queue"  # [entry]; apply candidates (eligibility.py), no CV-derived text
+
+
+def _queue_to_json(entry: QueueEntry) -> dict[str, Any]:
+    return {
+        "id": entry.id, "postingId": entry.posting_id, "employer": entry.employer, "title": entry.title,
+        "score": entry.score, "sponsorship": entry.sponsorship, "addedAt": entry.added_at.isoformat(),
+    }
+
+
+def _queue_from_json(raw: dict[str, Any]) -> QueueEntry:
+    return QueueEntry(
+        id=raw["id"], posting_id=raw["postingId"], employer=raw["employer"], title=raw["title"],
+        score=int(raw["score"]), sponsorship=raw["sponsorship"], added_at=datetime.fromisoformat(raw["addedAt"]),
+    )
 
 
 def _entry_to_json(entry: DigestEntry, sealer: Sealer) -> dict[str, Any]:
@@ -101,3 +117,14 @@ class JsonStore:
         ids = frozenset(entry_ids)
         updated = tuple(replace(entry, sent_at=at) if entry.id in ids else entry for entry in self.digest_entries())
         self._save_digest(updated, at)
+
+    def apply_queue(self) -> tuple[QueueEntry, ...]:
+        return tuple(_queue_from_json(raw) for raw in self._load().get(QUEUE_KEY, []))
+
+    def queue_for_apply(self, entry: QueueEntry) -> None:
+        """Entries older than APPLY_QUEUE_KEEP are dropped here, so the file stays small."""
+        kept = tuple(
+            old for old in self.apply_queue()
+            if old.id != entry.id and entry.added_at - old.added_at <= APPLY_QUEUE_KEEP
+        )
+        self._save_entry(QUEUE_KEY, [_queue_to_json(item) for item in (*kept, entry)])

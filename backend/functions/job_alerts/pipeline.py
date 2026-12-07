@@ -6,8 +6,9 @@ from datetime import datetime, timezone
 
 from .adapters.base import Adapter, AdapterError
 from .duplicates import alert_key, plain_title
+from .eligibility import is_candidate
 from .filters import has_dealbreaker, is_blocked_employer, is_us_job, passes_location, passes_title
-from .models import RULED_OUT_SPONSORSHIP, Company, DigestEntry, Job, JobScore, JobSummary, PollResult
+from .models import RULED_OUT_SPONSORSHIP, Company, DigestEntry, Job, JobScore, JobSummary, PollResult, QueueEntry
 from .notify.base import Notifier, NotifyError
 from .store.base import Store
 
@@ -78,9 +79,20 @@ def _ruled_out_kind(score: JobScore) -> str:
     return DEALBREAKER if is_sponsorship_issue else GRAD
 
 
+def _queue_if_candidate(company: Company, job: Job, score: JobScore | None, store: Store, now: datetime) -> None:
+    """Saves an apply candidate (eligibility.py). Nothing is submitted here."""
+    if not is_candidate(company, score):
+        return
+    store.queue_for_apply(QueueEntry(
+        id=f"{company.id}:{job.id}", posting_id=job.id, employer=job.employer or company.name,
+        title=plain_title(job), score=score.score, sponsorship=score.sponsorship, added_at=now,
+    ))
+
+
 def _route_scored(company: Company, job: Job, key: str, score: JobScore | None, store: Store,
                   notify: Notifier) -> str:
-    """Drop, alert now, or save for the digest. Every path but a low score counts for the duplicate check."""
+    """Drop, alert now, or save for the digest. Every path but a low score counts for the duplicate check.
+    Alerted and digest jobs may also go on the apply queue."""
     now = datetime.now(timezone.utc)
     if score is not None and score.is_ruled_out:
         store.record_alert(key, now)
@@ -89,11 +101,13 @@ def _route_scored(company: Company, job: Job, key: str, score: JobScore | None, 
         return LOW_SCORE
     if score is None or score.score >= INSTANT_ALERT_SCORE:
         notify(company, job, score)
-        store.record_alert(key, now)
-        return ALERTED
-    store.queue_for_digest(_digest_entry(company, job, score, now))
+        kind = ALERTED
+    else:
+        store.queue_for_digest(_digest_entry(company, job, score, now))
+        kind = DIGEST
+    _queue_if_candidate(company, job, score, store, now)
     store.record_alert(key, now)
-    return DIGEST
+    return kind
 
 
 def _handle(company: Company, adapter: Adapter, store: Store, score_job: Scorer, notify: Notifier,

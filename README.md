@@ -27,6 +27,11 @@ once a day (after 13:00 UTC, with the "still running" message): one digest messa
   shown within a week are gone. Instant alerts show the sponsorship sentence too. The digest goes out with the
   daily "still running" message (`is_daily_due` in `health.py`); if sending fails, both retry next run. The run
   log shows `DIGEST <id>  score 62  <title>` for saved jobs and `Daily digest: N jobs sent`.
+- **Apply queue (since 2026-12-07, `eligibility.py`).** Jobs from Simplify's new-grad list (`newgrad_simplify`, whose
+  job IDs are Simplify posting IDs) that score **60+** and aren't ruled out are also saved under `"_queue"` in
+  `state.json` for 7 days: posting ID, employer, title, score and sponsorship bucket, no reason or quote. The bot
+  submits nothing. A separate routine checks them with Simplify and applies only after the user's OK
+  (`docs/AUTO_APPLY_PLAN.md`, step 3).
 - **Digest text is encrypted in `state.json`** (the file is public, and the reason is written from the CV): the
   reason and the sponsorship quote are sealed with Fernet (`store/sealing.py`, `cryptography` package), with a key
   derived from `TELEGRAM_BOT_TOKEN`. Score, title, employer and link are stored plainly (they are public). If the

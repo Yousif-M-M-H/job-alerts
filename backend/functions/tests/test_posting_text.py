@@ -193,6 +193,7 @@ def test_old_or_broken_posting_falls_back_to_the_list_description(monkeypatch, d
     "Incumbent must be eligible for DoD Personal Security Clearance.",
     "Active and transferable U.S. government issued security clearance is required prior to start date.",
     "Candidates must be a US citizen.",
+    "Are a United States Citizen",  # TE Connectivity, 2026-12-07 (a bulleted "You're the kind of person..." list)
     "Visa Sponsorship is not offered for this position.",
     "verification of their legal right to work in the U.S. without sponsorship.",
 ])
@@ -206,6 +207,8 @@ def test_dealbreaker_wording_from_real_postings(text):
     "without regard to race, color, national origin, citizenship status, disability",
     "No security clearance is required for this position.",
     "We sponsor visas and welcome international students.",
+    "Are you a U.S. citizen? Answer on the application form.",
+    "Applicants who are not U.S. citizens are welcome to apply.",
 ])
 def test_harmless_wording_is_not_a_dealbreaker(text):
     assert not has_dealbreaker(text)
