@@ -10,6 +10,8 @@ with Simplify Autopilot. Design: `docs/AUTO_APPLY_PLAN.md` (step 3).
 ## Hard rules
 
 - **Never submit without my explicit yes in this conversation that names the jobs** (numbers or companies).
+  "Apply all ready" (or "all ready") is also a yes: it means every job in the **Ready** section of the list
+  you just showed, never the "check yourself" ones; restate them by number and company before submitting.
   "Looks good" about the list is not a yes to submit. Saving settings or tailoring a resume is not a yes either.
 - **Never retry or resubmit on your own.** If a result is unknown, check status and tracker; never submit again.
 - **Never confirm a pending Simplify action** (consent, authorization, question) for me: show it and wait.
@@ -78,7 +80,8 @@ Check yourself
 Dropped: <Company — Title: reason>, one line each
 ```
 
-Then ask: "Reply with the numbers to apply to, or ask for a tailored resume preview first (e.g. `preview 1`)."
+Then ask: "Reply with the numbers to apply to, `apply all ready`, or ask for a tailored resume preview first
+(e.g. `preview 1`)."
 **Stop here and wait for my reply.** Do not tailor or submit anything yet.
 
 ## 5. Tailored resume preview (only when I ask)
