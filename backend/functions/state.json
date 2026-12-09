@@ -312,6 +312,7 @@
   "visa|software engineer oracle erp junior level": "2026-12-04T03:45:38.182145+00:00",
   "water technologies|junior manufacturing software engineer": "2026-12-06T21:24:33.198111+00:00",
   "western governors university|associate software engineer": "2026-12-03T23:40:58.448389+00:00",
+  "wolters kluwer|ai software engineer": "2026-12-09T04:00:58.522692+00:00",
   "wood consulting|software engineer level 0": "2026-12-06T21:24:01.178783+00:00"
  },
  "_digest": [
@@ -880,6 +881,15 @@
    "score": 62,
    "sponsorship": "unclear",
    "title": "Data Infrastructure Engineer New Grad"
+  },
+  {
+   "addedAt": "2026-12-09T04:00:58.522692+00:00",
+   "employer": "Wolters Kluwer",
+   "id": "newgrad_simplify:fdb16791-ae0f-431d-823c-b9b9d799e3f4",
+   "postingId": "fdb16791-ae0f-431d-823c-b9b9d799e3f4",
+   "score": 75,
+   "sponsorship": "unclear",
+   "title": "AI Software Engineer"
   }
  ],
  "abb": {
@@ -12355,6 +12365,7 @@
    "e62f4f31-a374-418f-9e93-d218cb46b148",
    "e6388b37-34b1-427b-824e-c7432eab6355",
    "e64e6761-68e9-4cde-a920-a1e6b0d3ea81",
+   "e6597eea-5e08-4ac2-8846-5380aed33a97",
    "e678a46c-3f3e-49f9-9288-7979ea0b68da",
    "e6907f43-71de-428c-8324-c647aedfa475",
    "e6cacc81-542e-4bda-8cb8-94e57cda058b",
@@ -12661,6 +12672,7 @@
    "fd73ec70-fa63-48f7-a53b-5a109caf7582",
    "fd7ab8ef-51eb-4509-94ee-5b644a84cf76",
    "fd7af9b8-7a66-4877-91c8-66b0efd8b418",
+   "fdb16791-ae0f-431d-823c-b9b9d799e3f4",
    "fdb7c5e9-3d58-4332-bb5d-4b3446253fd0",
    "fde7a562-b1ef-4e1a-b87e-4ec14e137f58",
    "fdecba0c-d4eb-4bba-839b-1dce5788c465",
