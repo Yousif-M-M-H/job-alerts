@@ -350,6 +350,7 @@
   "relativity space|software engineer 1 factory platform": "2026-12-08T10:16:03.816480+00:00",
   "relativity space|software engineer i": "2026-12-03T23:41:14.855132+00:00",
   "rivet industries|software engineer new grad xr team": "2026-12-02T11:10:33.304574+00:00",
+  "rocket companies|software engineer 1": "2026-12-14T16:35:39.869934+00:00",
   "rocket lab|flight software engineer 1": "2026-12-09T00:12:01.649991+00:00",
   "rolls royce|junior machine learning engineer": "2026-12-08T15:45:37.043353+00:00",
   "rtx|associate software engineer 1 cds engine system software": "2026-12-02T23:51:43.633864+00:00",
@@ -1841,6 +1842,15 @@
    "score": 60,
    "sponsorship": "unclear",
    "title": "Software Engineer"
+  },
+  {
+   "addedAt": "2026-12-14T16:35:39.869934+00:00",
+   "employer": "Rocket Companies",
+   "id": "newgrad_simplify:98f312f3-ddb8-4cf7-b1ee-eef9baa27690",
+   "postingId": "98f312f3-ddb8-4cf7-b1ee-eef9baa27690",
+   "score": 75,
+   "sponsorship": "unclear",
+   "title": "Software Engineer 1"
   }
  ],
  "abb": {
@@ -13685,6 +13695,7 @@
    "98a16543-08de-4d79-bbab-5858ca7a3b9f",
    "98a9daff-023f-45ed-84b2-ce60de130dd3",
    "98ce5fc8-fad6-4ac4-84a5-d3d8f7abf1f6",
+   "98f312f3-ddb8-4cf7-b1ee-eef9baa27690",
    "9905609e-165a-45de-bae3-247bb43c03ce",
    "990a7fea-e1d3-4c62-8e66-4b0e50f3fbae",
    "9910f1e1-3019-4617-bdba-6c5ee8d8396a",
@@ -14887,6 +14898,7 @@
    "ef3033ff-c283-4c79-bfd0-d7e52d324f92",
    "ef376430-19cd-41b4-baa8-322fc5fcf45a",
    "ef389837-a436-4e61-ad27-7f8a5a2e414f",
+   "ef55f078-97dd-4d24-b83e-fe4a5d11a422",
    "ef5b5cb2-c184-49d6-a91d-0acfaa5c9839",
    "ef652a5e-7a67-4ca7-befb-a5d65d0df79d",
    "ef66d490-7936-4766-b3ff-c35618c6c2ba",
