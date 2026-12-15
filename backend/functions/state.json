@@ -245,6 +245,7 @@
   "gruve|junior full stack developer": "2026-12-01T16:22:58.961040+00:00",
   "grvty|junior software engineer": "2026-12-09T00:11:57.266541+00:00",
   "h e b|software engineer 1": "2026-12-04T23:41:10.092529+00:00",
+  "havocai|ground vehicle autonomy integration engineer": "2026-12-15T16:40:47.782459+00:00",
   "hewlett packard enterprise|cloud software developer": "2026-12-07T02:45:41.205504+00:00",
   "hewlett packard enterprise|research engineer": "2026-12-15T06:11:06.073337+00:00",
   "hirehawk|junior backend software engineer": "2026-12-09T14:16:04.934071+00:00",
@@ -295,6 +296,7 @@
   "microsoft|software engineer engineering operations": "2026-12-10T23:41:07.144451+00:00",
   "microsoft|software engineering coreai": "2026-12-07T10:45:33.709217+00:00",
   "milwaukee tool|embedded controls engineer": "2026-12-11T21:36:13.957852+00:00",
+  "minimed|software engineer 1 mobile apps": "2026-12-15T16:40:47.175599+00:00",
   "motorola solutions|entry level software engineer": "2026-12-08T23:36:04.536768+00:00",
   "ncino|associate software engineer aws platform": "2026-12-09T23:36:15.774071+00:00",
   "netapp|software engineer cloud": "2026-12-06T13:27:00.660793+00:00",
@@ -1996,6 +1998,15 @@
    "score": 88,
    "sponsorship": "unclear",
    "title": "IT Software Engineer"
+  },
+  {
+   "addedAt": "2026-12-15T16:40:47.175599+00:00",
+   "employer": "MiniMed",
+   "id": "newgrad_simplify:d51ac7ba-1adb-449b-b643-897fb4096769",
+   "postingId": "d51ac7ba-1adb-449b-b643-897fb4096769",
+   "score": 78,
+   "sponsorship": "unclear",
+   "title": "Software Engineer 1 - Mobile Apps"
   }
  ],
  "abb": {
@@ -12019,6 +12030,7 @@
    "0ddd7d15-1004-4311-baad-8f4ee9e53f37",
    "0de20248-a35f-4a5d-96df-053574c2078e",
    "0deaee25-6668-4c80-b0ab-5d586083b740",
+   "0dfb966a-a27d-4904-9c2b-a420dbbc31dc",
    "0e335514-6e0b-4932-bba0-5e2e0d8c9375",
    "0e39c9af-f732-4abd-8bb3-748e1b3a781c",
    "0e42e2c8-0f9c-4e48-8e0f-3b7b04a57668",
@@ -14419,6 +14431,7 @@
    "afb43832-7cee-4c83-8071-d0ca2cef9447",
    "afb7be7a-9299-443e-8c3d-e054564c881d",
    "afceae0b-45ff-4f0e-ae9f-0a332d7043d0",
+   "afd28428-b573-4eca-9081-28b2a369f806",
    "afd2e61c-f545-47bc-a2cc-cd9956d7fa62",
    "aff69610-092d-4ad6-aa75-9b391ec3c993",
    "b005b51d-d9c1-4b3b-9bf0-478b050cba83",
@@ -14976,6 +14989,7 @@
    "d4c19c36-ef9a-4709-85c2-e54045c626b7",
    "d4f9343e-d33a-4784-9ce5-bd26b3b3bd28",
    "d4fc479d-429a-43f5-9b4f-368648f3dcf8",
+   "d51ac7ba-1adb-449b-b643-897fb4096769",
    "d521faad-b556-496c-b18b-8174ce12227b",
    "d523429f-8df9-4f2d-9a2b-6741778f4027",
    "d529b7da-ffa0-479c-b5f0-320947831290",
