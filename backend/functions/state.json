@@ -457,6 +457,7 @@
   "veradigm|associate software engineer": "2026-12-01T00:11:06.013217+00:00",
   "verkada|new grad 2027 embedded software engineer": "2026-12-01T19:01:43.993969+00:00",
   "verkada|solutions engineer": "2026-12-04T22:10:58.680321+00:00",
+  "vermeer|it software engineer": "2026-12-15T14:06:31.049265+00:00",
   "virtu financial|automation developer": "2026-12-01T21:53:47.741210+00:00",
   "visa|software engineer agentic developer": "2026-12-11T00:10:46.250156+00:00",
   "visa|software engineer agentic developer junior level": "2026-12-11T09:35:45.347033+00:00",
@@ -1701,24 +1702,6 @@
  ],
  "_queue": [
   {
-   "addedAt": "2026-12-08T08:15:42.660731+00:00",
-   "employer": "Dell Technologies",
-   "id": "newgrad_simplify:151e40b2-9133-4372-aaaf-9abf682abc11",
-   "postingId": "151e40b2-9133-4372-aaaf-9abf682abc11",
-   "score": 66,
-   "sponsorship": "unclear",
-   "title": "Software Engineer 1"
-  },
-  {
-   "addedAt": "2026-12-08T10:16:03.816480+00:00",
-   "employer": "Relativity Space",
-   "id": "newgrad_simplify:69ff8bb0-22cb-4a14-b056-894f207e582d",
-   "postingId": "69ff8bb0-22cb-4a14-b056-894f207e582d",
-   "score": 78,
-   "sponsorship": "unclear",
-   "title": "Software Engineer 1 - Factory Platform"
-  },
-  {
    "addedAt": "2026-12-08T17:01:17.749512+00:00",
    "employer": "Nike",
    "id": "newgrad_simplify:3ed8f7f6-65d3-4b64-bc65-8563f8e61060",
@@ -1978,6 +1961,15 @@
    "score": 60,
    "sponsorship": "unclear",
    "title": "Junior AI-Native Software Engineer"
+  },
+  {
+   "addedAt": "2026-12-15T14:06:31.049265+00:00",
+   "employer": "Vermeer",
+   "id": "newgrad_simplify:0fc8f5f3-65a5-4714-a171-a04daa447771",
+   "postingId": "0fc8f5f3-65a5-4714-a171-a04daa447771",
+   "score": 88,
+   "sponsorship": "unclear",
+   "title": "IT Software Engineer"
   }
  ],
  "abb": {
@@ -12011,6 +12003,7 @@
    "0f83b6e4-bb95-4ef8-a66c-7d8160b60226",
    "0f9a9732-306e-48a7-ac67-e9dee9cdf0a4",
    "0fc70527-6a8d-4979-aee6-4882d20aa502",
+   "0fc8f5f3-65a5-4714-a171-a04daa447771",
    "0fd745ed-1b1c-4722-abf1-06420a3ec86d",
    "101ca310-bb14-4bc9-993b-7225e184fccf",
    "102184b9-d71f-4afa-8f8e-48699a21e735",
