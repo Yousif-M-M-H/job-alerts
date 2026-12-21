@@ -526,6 +526,7 @@
   "steerbridge|junior software engineer": "2026-12-19T00:12:19.248739+00:00",
   "str|software engineer": "2026-12-19T11:06:15.572587+00:00",
   "symbotic|new grad software engineer integrated testing": "2026-12-17T17:36:13.839440+00:00",
+  "symbotic|software engineer core systems platform services": "2026-12-21T15:50:44.685731+00:00",
   "synergisticit|entry level software engineer data scientist remote": "2026-12-06T21:23:57.263366+00:00",
   "synergisticit|junior software development engineer": "2026-12-06T21:25:02.214044+00:00",
   "t mobile|associate engineer software mobile app development": "2026-12-14T23:36:00.274756+00:00",
@@ -1861,6 +1862,15 @@
    "score": 65,
    "sponsorship": "unclear",
    "title": "Software Engineer Early Career"
+  },
+  {
+   "addedAt": "2026-12-21T15:50:44.685731+00:00",
+   "employer": "Symbotic",
+   "id": "newgrad_simplify:69f5a8df-73e6-472d-b6d0-048a78eb3197",
+   "postingId": "69f5a8df-73e6-472d-b6d0-048a78eb3197",
+   "score": 80,
+   "sponsorship": "unclear",
+   "title": "Software Engineer - Core Systems & Platform Services"
   }
  ],
  "abb": {
@@ -14831,6 +14841,7 @@
    "69aff88e-4f1d-437a-82b3-be6100ddd3ea",
    "69cfe444-3d22-40fd-af5f-c2c0079f99fb",
    "69efd413-5f40-4e3c-8c63-18f7c8da24ca",
+   "69f5a8df-73e6-472d-b6d0-048a78eb3197",
    "69fae8a8-fe9d-4a65-ac46-321fd29f3a4a",
    "69ff8bb0-22cb-4a14-b056-894f207e582d",
    "6a0251b0-09ad-4bd1-8f2a-4c8944ce8d51",
@@ -14840,6 +14851,7 @@
    "6a739279-f4b4-409f-b712-314f7fe42b24",
    "6a7ab916-134c-4a13-8d4c-3f50358f5a29",
    "6a8aa902-c0c5-40aa-9ce5-de89012320d0",
+   "6a929931-45d9-4c1d-b83e-150f53ac7af2",
    "6a96c0df-0c74-4f4b-9cf6-4b23de653dfb",
    "6ab9c691-df98-492d-b870-9a8fc509bcaf",
    "6ae22f82-27b2-4c0b-8bb6-c2aba3e8af44",
