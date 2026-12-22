@@ -205,6 +205,7 @@
   "cae|avionics software engineer": "2026-12-11T01:41:08.851642+00:00",
   "capgemini america|junior ai native software engineer": "2026-12-16T21:35:46.189346+00:00",
   "capgemini|junior ai native software engineer": "2026-12-15T00:37:36.144070+00:00",
+  "cast and crew|junior software engineer": "2026-12-22T20:05:51.355657+00:00",
   "caterpillar|associate design engineer communications and change management": "2026-12-03T22:36:50.849967+00:00",
   "caterpillar|autonomy engineer": "2026-12-10T07:02:14.942978+00:00",
   "caterpillar|configuration engineer": "2026-12-04T22:36:55.593524+00:00",
@@ -1574,15 +1575,6 @@
  ],
  "_queue": [
   {
-   "addedAt": "2026-12-15T19:41:28.456148+00:00",
-   "employer": "L3Harris Technologies",
-   "id": "newgrad_simplify:cbae9988-35d4-4487-ac60-c118191a3020",
-   "postingId": "cbae9988-35d4-4487-ac60-c118191a3020",
-   "score": 60,
-   "sponsorship": "unclear",
-   "title": "Associate Software Engineer New Grad"
-  },
-  {
    "addedAt": "2026-12-15T20:25:56.252030+00:00",
    "employer": "Nordson",
    "id": "newgrad_simplify:80572814-4c6d-4de3-8ca5-d7d664d027e5",
@@ -1806,6 +1798,15 @@
    "score": 72,
    "sponsorship": "unclear",
    "title": "Software Engineer"
+  },
+  {
+   "addedAt": "2026-12-22T20:05:51.355657+00:00",
+   "employer": "Cast & Crew",
+   "id": "newgrad_simplify:4491cdd3-5cf1-4d83-91f3-1203313519a3",
+   "postingId": "4491cdd3-5cf1-4d83-91f3-1203313519a3",
+   "score": 82,
+   "sponsorship": "unclear",
+   "title": "Junior Software Engineer"
   }
  ],
  "abb": {
@@ -14120,6 +14121,7 @@
    "34d5c352-970c-4ddc-8a7d-0983156250b0",
    "34dac878-8890-4141-8a51-4f3b76dc7bee",
    "34e8252a-5780-4198-ae6b-5c5a32bab687",
+   "34f32049-2374-433d-b2ee-0b284deebc99",
    "34f52f69-5cba-4c0a-ba8f-8510ff445acf",
    "3519502a-3aa8-4fdd-988c-8ccbaa4706d6",
    "3519a01f-2bdc-4fee-98c3-aa28986f2416",
@@ -14370,6 +14372,7 @@
    "4439e9b8-5193-4d85-895b-a0d363f8ebbf",
    "44504b54-9a5c-423a-83f1-1908bd53164a",
    "44732cdf-9042-4a73-9043-0c56b1cd3e1e",
+   "4491cdd3-5cf1-4d83-91f3-1203313519a3",
    "4498d440-7c35-47fe-b383-0f8d5e1ec40e",
    "44c6ed71-01ca-4794-a690-e71ae479b79b",
    "44c7f437-76ca-470d-a921-bdbd991e6d69",
@@ -16588,6 +16591,7 @@
    "cc764a4b-cb50-4162-afaa-5d5dcbc0a454",
    "cc8d3673-4565-4ffd-a5c0-93d99f5efcab",
    "ccab5f1c-fb31-433b-abc3-bb9ad3abbd95",
+   "ccc52ef8-ea4c-4073-a469-c0b0705e9545",
    "cd27be03-f6c6-4fe8-9856-74e495652d8e",
    "cd348513-af72-40c0-953b-54cf68937e91",
    "cd38e5fb-3517-4da6-afea-0b78b23060b7",
