@@ -188,6 +188,7 @@
   "brillient|entry level software engineer ai developer": "2026-12-12T09:35:42.626208+00:00",
   "brillius|junior software engineer ai genai": "2026-12-17T09:35:39.083847+00:00",
   "britebound|junior software engineer": "2026-12-20T09:41:21.973461+00:00",
+  "broadcom|physical design engineer asic products division": "2026-12-22T04:30:58.349068+00:00",
   "broadview federal credit union|ai context engineer": "2026-12-11T00:41:20.153754+00:00",
   "built technologies|software engineer 1 internal tooling": "2026-12-08T00:16:17.153823+00:00",
   "bytedance|new grad 2027 software engineer cis": "2026-12-01T09:41:18.719614+00:00",
@@ -579,6 +580,7 @@
   "toyota|software engineer": "2026-12-10T00:50:37.491328+00:00",
   "trafigura|associate forward deployed engineer": "2026-12-18T18:25:54.298012+00:00",
   "trimble|ai agentic software engineer": "2026-12-16T20:11:35.604902+00:00",
+  "trimble|software engineer": "2026-12-22T04:30:48.699749+00:00",
   "trinet|associate front end developer": "2026-12-19T00:12:22.011950+00:00",
   "trinet|software engineer": "2026-12-15T19:41:23.434706+00:00",
   "trinzic|entry level research engineer ai ml assurance": "2026-12-12T00:45:43.129591+00:00",
@@ -1589,51 +1591,6 @@
  ],
  "_queue": [
   {
-   "addedAt": "2026-12-14T23:35:56.538147+00:00",
-   "employer": "Schweitzer Engineering Laboratories",
-   "id": "newgrad_simplify:4322cc67-bb6e-478f-a46a-0ebf9a0a9883",
-   "postingId": "4322cc67-bb6e-478f-a46a-0ebf9a0a9883",
-   "score": 70,
-   "sponsorship": "unclear",
-   "title": "Associate Software Engineer - Artificial Intelligence / Machine Learning"
-  },
-  {
-   "addedAt": "2026-12-14T23:36:00.274756+00:00",
-   "employer": "T-Mobile",
-   "id": "newgrad_simplify:261d38fb-d89b-4d4e-8f69-57bb0c3586f9",
-   "postingId": "261d38fb-d89b-4d4e-8f69-57bb0c3586f9",
-   "score": 74,
-   "sponsorship": "unclear",
-   "title": "Associate Engineer - Software - Mobile App Development"
-  },
-  {
-   "addedAt": "2026-12-14T23:36:12.612458+00:00",
-   "employer": "Procore Technologies",
-   "id": "newgrad_simplify:1a35e96e-0626-456d-9ada-a84cb1c66009",
-   "postingId": "1a35e96e-0626-456d-9ada-a84cb1c66009",
-   "score": 72,
-   "sponsorship": "unclear",
-   "title": "Software Engineer - UIAM Permissions"
-  },
-  {
-   "addedAt": "2026-12-15T00:20:41.813444+00:00",
-   "employer": "Ryan",
-   "id": "newgrad_simplify:e1c3fea7-6fd4-4f7d-8b4b-4705b90a4596",
-   "postingId": "e1c3fea7-6fd4-4f7d-8b4b-4705b90a4596",
-   "score": 62,
-   "sponsorship": "unclear",
-   "title": "Full Stack AI Engineer"
-  },
-  {
-   "addedAt": "2026-12-15T00:37:36.144070+00:00",
-   "employer": "Capgemini",
-   "id": "newgrad_simplify:9e8cb023-db8b-4685-9ad8-992b79b5d934",
-   "postingId": "9e8cb023-db8b-4685-9ad8-992b79b5d934",
-   "score": 60,
-   "sponsorship": "unclear",
-   "title": "Junior AI-Native Software Engineer"
-  },
-  {
    "addedAt": "2026-12-15T14:06:31.049265+00:00",
    "employer": "Vermeer",
    "id": "newgrad_simplify:0fc8f5f3-65a5-4714-a171-a04daa447771",
@@ -1857,6 +1814,15 @@
    "score": 72,
    "sponsorship": "unclear",
    "title": "Junior Software Engineer"
+  },
+  {
+   "addedAt": "2026-12-22T04:30:48.699749+00:00",
+   "employer": "Trimble",
+   "id": "newgrad_simplify:0af94a02-ac66-4fee-935b-05d008b6f28a",
+   "postingId": "0af94a02-ac66-4fee-935b-05d008b6f28a",
+   "score": 78,
+   "sponsorship": "unclear",
+   "title": "Software Engineer"
   }
  ],
  "abb": {
@@ -13414,6 +13380,7 @@
    "0ab9b982-b27e-4c9c-a950-32919cd47618",
    "0ac8d16a-aff6-441a-8c33-c5adbfafb7d7",
    "0acd3302-db9b-4fb1-9c06-35483b4569d3",
+   "0af94a02-ac66-4fee-935b-05d008b6f28a",
    "0b03f09e-f8ed-4344-8984-f9e750cc2440",
    "0b2ebb3e-0627-41b1-b699-1b746a023edd",
    "0b32f280-2b81-498a-ba41-0e228f7b638b",
@@ -17202,6 +17169,7 @@
    "f6ed3c12-937d-4acf-932c-a7075534da17",
    "f6f48127-bff1-47be-aab1-c96716c9b7b2",
    "f6f83b45-cf4c-4a3e-8f32-4c64672610a1",
+   "f6f8c726-8c0f-40cf-823a-903da60ea49c",
    "f70759d2-0bda-40f7-b0fc-f4bf6c03dcf1",
    "f7351fa7-b0be-4ecd-bf79-70ccb33ac7f7",
    "f73cca89-9c40-48ab-8aa4-7b5236ab70b5",
