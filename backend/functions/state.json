@@ -491,6 +491,7 @@
   "persona ai|engineer 1 simulation simulation": "2026-12-09T00:11:49.485654+00:00",
   "persona ai|machine learning engineer 1": "2026-12-09T00:11:42.500835+00:00",
   "peterson technologies|junior software engineer": "2026-12-06T21:24:30.706261+00:00",
+  "pl marketing|software engineer": "2026-12-24T19:40:41.566689+00:00",
   "planetiq|full stack software engineer": "2026-12-23T20:30:56.730235+00:00",
   "planet|software architect professional services": "2026-12-15T16:55:50.004156+00:00",
   "planet|technical export compliance engineer": "2026-12-09T22:01:01.159291+00:00",
@@ -1734,33 +1735,6 @@
  ],
  "_queue": [
   {
-   "addedAt": "2026-12-17T16:35:31.756579+00:00",
-   "employer": "Gauntlet Networks",
-   "id": "newgrad_simplify:81fd4aa4-8dc3-46fd-986a-9b247deedee5",
-   "postingId": "81fd4aa4-8dc3-46fd-986a-9b247deedee5",
-   "score": 72,
-   "sponsorship": "unclear",
-   "title": "Software Engineer \u2013 Early Career"
-  },
-  {
-   "addedAt": "2026-12-17T17:35:55.876869+00:00",
-   "employer": "Sherwin-Williams",
-   "id": "newgrad_simplify:76fa624a-2b6a-498f-97a9-93961a5be77a",
-   "postingId": "76fa624a-2b6a-498f-97a9-93961a5be77a",
-   "score": 66,
-   "sponsorship": "unclear",
-   "title": "Associate Full Stack Application Developer - Industrial Automation"
-  },
-  {
-   "addedAt": "2026-12-17T19:35:45.622635+00:00",
-   "employer": "EXL",
-   "id": "newgrad_simplify:9ad96b8f-7cff-412b-8ac0-8cc952fa542f",
-   "postingId": "9ad96b8f-7cff-412b-8ac0-8cc952fa542f",
-   "score": 62,
-   "sponsorship": "unclear",
-   "title": "Junior Software Developer"
-  },
-  {
    "addedAt": "2026-12-17T20:05:57.945523+00:00",
    "employer": "Evio",
    "id": "newgrad_simplify:1b0ab6a6-fabd-4105-a213-f5c5cb52880d",
@@ -1993,6 +1967,15 @@
    "score": 62,
    "sponsorship": "unclear",
    "title": "Systems Development Engineer"
+  },
+  {
+   "addedAt": "2026-12-24T19:40:41.566689+00:00",
+   "employer": "PL Marketing",
+   "id": "newgrad_simplify:303c1941-f966-4e5d-9703-a4b909e05680",
+   "postingId": "303c1941-f966-4e5d-9703-a4b909e05680",
+   "score": 85,
+   "sponsorship": "unclear",
+   "title": "Software Engineer"
   }
  ],
  "abb": {
@@ -14116,6 +14099,7 @@
    "143a7f07-6964-47a5-a419-61a9237d26eb",
    "143e4b9d-cab8-44f1-88c8-57faf543844f",
    "14472c25-caa0-4532-b1f8-1ae52233a0c6",
+   "144aa142-28be-49d2-8eb8-00423dab0aab",
    "145cba92-b894-4834-b67b-334347a2ba4f",
    "146560a0-ab5f-40a4-b7b6-15892b8682f9",
    "146bae8c-834e-463d-8c6d-3a9dd02ff10c",
@@ -14600,6 +14584,7 @@
    "30181b98-ce23-4ce5-90e6-0c4dc19de4f9",
    "3029721d-d2a5-4aba-9f0b-3fca2d03b9f5",
    "303b7f43-e549-46a1-a44a-d481a3920c70",
+   "303c1941-f966-4e5d-9703-a4b909e05680",
    "303c8256-045c-4c80-8d9a-aec169bed304",
    "3055c7fa-7a8b-4fbf-ba20-17c179af60a1",
    "30565ad7-41c7-4ce1-b99d-5d981116678d",
@@ -14765,6 +14750,7 @@
    "3970de3b-1e4b-447d-b604-3fb88401fbf5",
    "39736322-a063-4f87-9243-bf344ce5c2b6",
    "3985a844-5488-44dd-b1c2-938877e7d062",
+   "399b3b34-cbc2-43dc-9cbf-c538919f2868",
    "39bc7fa0-ba92-4df7-ac19-d435a4486444",
    "39ebfdd7-702f-4997-a082-6bd4e62e24d2",
    "3a07929e-9ad6-4069-93ff-172599f7ff8f",
@@ -15092,6 +15078,7 @@
    "4d3bf7a0-d637-4f21-8c80-06621d2022bf",
    "4d406de1-906e-44be-a72b-7d816e5a5c83",
    "4d438c3b-47f9-456f-af8e-c67ed0178519",
+   "4d50ab84-2e27-449b-92e4-a7f9c6de56a2",
    "4d59f74a-c96d-4f88-bf07-1f3df967b2de",
    "4d6821e6-f1e3-4c60-9a99-216ec978a295",
    "4d742081-53a9-4a0d-ab2b-32800b7faeb8",
@@ -17650,6 +17637,7 @@
    "e9aa5347-e131-46a3-a156-d061f23525c2",
    "e9b0ed4c-d026-479a-9d2d-089a2b9d0bcd",
    "e9b531d5-7ba1-4cb4-9503-7b13a773f87d",
+   "e9c53504-1955-4eb3-8a88-a5d2ff408aad",
    "e9db29d3-8963-43ba-8092-0817d1304cc0",
    "e9fbe253-4c0b-4fd1-9213-529c36cc87a4",
    "ea02a8f4-bc75-4d64-b26d-eb36800bfa2d",
